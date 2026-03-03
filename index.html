@@ -3,45 +3,137 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SKMP BOOK PORTAL — Free eBook Portal</title>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <title>SKMP BOOK PORTAL — Free eBook Library</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <style>
     :root {
-      --bg: #0a0a0f;
-      --surface: #111118;
-      --surface2: #1a1a25;
-      --border: rgba(255,255,255,0.07);
-      --accent: #e8a045;
-      --accent2: #c06ef3;
-      --text: #f0eee8;
-      --muted: #7a7890;
-      --card-h: 260px;
+      --bg: #080b14;
+      --glass: rgba(255,255,255,0.04);
+      --glass-border: rgba(255,255,255,0.10);
+      --glass-hover: rgba(255,255,255,0.08);
+      --accent: #f0a84e;
+      --accent2: #a78bfa;
+      --accent3: #38e8c8;
+      --text: #f0ede8;
+      --muted: #8b8fa8;
+      --muted2: #5c5f75;
+      --glow1: rgba(167,139,250,0.18);
+      --glow2: rgba(240,168,78,0.15);
+      --glow3: rgba(56,232,200,0.12);
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
     html { scroll-behavior: smooth; }
 
     body {
-      font-family: 'DM Sans', sans-serif;
+      font-family: 'Outfit', sans-serif;
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
       overflow-x: hidden;
     }
 
-    /* ─── BACKGROUND ─── */
-    body::before {
-      content: '';
+    /* ─── ANIMATED BACKGROUND ─── */
+    .bg-layer {
       position: fixed;
       inset: 0;
-      background:
-        radial-gradient(ellipse 80% 60% at 10% 0%, rgba(192,110,243,0.12) 0%, transparent 60%),
-        radial-gradient(ellipse 60% 50% at 90% 80%, rgba(232,160,69,0.1) 0%, transparent 60%);
-      pointer-events: none;
       z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
     }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      animation: float 20s ease-in-out infinite;
+    }
+
+    .orb1 {
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, var(--glow1), transparent 70%);
+      top: -200px; left: -100px;
+      animation-delay: 0s;
+    }
+
+    .orb2 {
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, var(--glow2), transparent 70%);
+      bottom: -150px; right: -100px;
+      animation-delay: -8s;
+    }
+
+    .orb3 {
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, var(--glow3), transparent 70%);
+      top: 40%; left: 50%;
+      transform: translate(-50%, -50%);
+      animation-delay: -14s;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(40px, -30px) scale(1.05); }
+      66% { transform: translate(-30px, 20px) scale(0.97); }
+    }
+
+    /* Grid lines */
+    .grid-lines {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.018) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    /* ─── LOADER ─── */
+    #loader {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      transition: opacity 0.6s ease, visibility 0.6s;
+    }
+
+    #loader.hidden { opacity: 0; visibility: hidden; }
+
+    .loader-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.2rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .loader-bar-wrap {
+      width: 200px;
+      height: 2px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .loader-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent2), var(--accent));
+      border-radius: 99px;
+      animation: loadBar 1.2s ease forwards;
+    }
+
+    @keyframes loadBar { to { width: 100%; } }
 
     /* ─── NAVBAR ─── */
     nav {
@@ -51,10 +143,12 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 16px 40px;
-      background: rgba(10,10,15,0.85);
-      backdrop-filter: blur(20px);
-      border-bottom: 1px solid var(--border);
+      padding: 0 40px;
+      height: 68px;
+      background: rgba(8,11,20,0.7);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border-bottom: 1px solid var(--glass-border);
     }
 
     .logo {
@@ -65,797 +159,1106 @@
     }
 
     .logo-icon {
-      width: 38px; height: 38px;
+      width: 40px; height: 40px;
+      border-radius: 12px;
       background: linear-gradient(135deg, var(--accent), var(--accent2));
-      border-radius: 10px;
-      display: grid; place-items: center;
+      display: grid;
+      place-items: center;
       font-size: 18px;
+      box-shadow: 0 0 20px rgba(167,139,250,0.3);
     }
 
-    .logo-text {
-      font-family: 'Playfair Display', serif;
-      font-size: 1.25rem;
+    .logo-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.3rem;
       font-weight: 700;
+      letter-spacing: 1.5px;
       color: var(--text);
     }
 
-    .logo-text span { color: var(--accent); }
+    .logo-name span { color: var(--accent); }
 
-    .nav-links {
+    .nav-pill {
       display: flex;
-      gap: 8px;
-      list-style: none;
+      align-items: center;
+      gap: 4px;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: 99px;
+      padding: 5px 8px;
     }
 
-    .nav-links a {
+    .nav-pill a {
       color: var(--muted);
       text-decoration: none;
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       font-weight: 500;
-      padding: 6px 14px;
-      border-radius: 8px;
+      padding: 6px 16px;
+      border-radius: 99px;
       transition: all 0.2s;
       letter-spacing: 0.5px;
-      text-transform: uppercase;
     }
 
-    .nav-links a:hover { color: var(--text); background: var(--surface2); }
-
-    .nav-links a.active { color: var(--accent); }
-
-    .nav-cta {
-      background: linear-gradient(135deg, var(--accent), #d4852a);
-      color: #000 !important;
-      font-weight: 600 !important;
-      border-radius: 10px !important;
+    .nav-pill a:hover, .nav-pill a.active {
+      color: var(--text);
+      background: rgba(255,255,255,0.08);
     }
 
-    .nav-cta:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(232,160,69,0.3); background: var(--surface2) !important; }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .nav-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 99px;
+      background: rgba(56,232,200,0.1);
+      border: 1px solid rgba(56,232,200,0.2);
+      color: var(--accent3);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .live-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent3);
+      box-shadow: 0 0 6px var(--accent3);
+      animation: blink 2s ease infinite;
+    }
+
+    @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
 
     /* ─── HERO ─── */
     .hero {
       position: relative;
       z-index: 1;
+      min-height: 560px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
       text-align: center;
-      padding: 100px 20px 80px;
+      padding: 80px 24px 60px;
       overflow: hidden;
     }
 
-    .hero-badge {
+    .hero-eyebrow {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 6px 16px;
-      border: 1px solid rgba(232,160,69,0.3);
-      border-radius: 100px;
-      font-size: 0.78rem;
-      color: var(--accent);
-      background: rgba(232,160,69,0.07);
-      margin-bottom: 28px;
-      letter-spacing: 1px;
+      padding: 7px 18px;
+      border: 1px solid rgba(240,168,78,0.25);
+      border-radius: 99px;
+      background: rgba(240,168,78,0.07);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 2px;
       text-transform: uppercase;
-      animation: fadeUp 0.6s ease both;
+      color: var(--accent);
+      margin-bottom: 32px;
+      animation: slideDown 0.7s ease both;
     }
-
-    .hero-badge i { font-size: 10px; }
 
     .hero h1 {
-      font-family: 'Playfair Display', serif;
-      font-size: clamp(2.8rem, 7vw, 5.5rem);
-      font-weight: 900;
-      line-height: 1.1;
-      margin-bottom: 24px;
-      animation: fadeUp 0.6s 0.1s ease both;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(3rem, 8vw, 7rem);
+      font-weight: 700;
+      line-height: 1.0;
+      margin-bottom: 20px;
+      animation: slideDown 0.7s 0.1s ease both;
+      letter-spacing: -1px;
     }
 
-    .hero h1 .gradient {
-      background: linear-gradient(135deg, var(--accent), var(--accent2));
+    .hero h1 em {
+      font-style: normal;
+      background: linear-gradient(120deg, var(--accent) 0%, var(--accent2) 50%, var(--accent3) 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
     }
 
-    .hero p {
+    .hero-sub {
       color: var(--muted);
-      font-size: 1.1rem;
-      max-width: 560px;
-      margin: 0 auto 40px;
-      line-height: 1.7;
-      animation: fadeUp 0.6s 0.2s ease both;
+      font-size: 1.05rem;
+      max-width: 500px;
+      line-height: 1.8;
+      margin-bottom: 44px;
+      animation: slideDown 0.7s 0.2s ease both;
+      font-weight: 300;
     }
 
+    .hero-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      animation: slideDown 0.7s 0.3s ease both;
+      margin-bottom: 60px;
+    }
+
+    .btn-primary {
+      padding: 13px 30px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), #d98535);
+      color: #0a0612;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      letter-spacing: 0.5px;
+      transition: all 0.25s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 8px 28px rgba(240,168,78,0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 36px rgba(240,168,78,0.4);
+    }
+
+    .btn-ghost {
+      padding: 13px 30px;
+      border-radius: 12px;
+      background: var(--glass);
+      color: var(--text);
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 500;
+      border: 1px solid var(--glass-border);
+      cursor: pointer;
+      text-decoration: none;
+      letter-spacing: 0.5px;
+      transition: all 0.25s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      backdrop-filter: blur(10px);
+    }
+
+    .btn-ghost:hover {
+      background: var(--glass-hover);
+      border-color: rgba(255,255,255,0.18);
+      transform: translateY(-2px);
+    }
+
+    /* Stats */
     .hero-stats {
       display: flex;
       justify-content: center;
-      gap: 48px;
-      margin-top: 56px;
-      animation: fadeUp 0.6s 0.35s ease both;
+      gap: 0;
+      animation: slideDown 0.7s 0.4s ease both;
     }
 
-    .stat { text-align: center; }
+    .stat-card {
+      padding: 20px 36px;
+      text-align: center;
+      border-right: 1px solid var(--glass-border);
+    }
+
+    .stat-card:last-child { border-right: none; }
+
     .stat-num {
-      font-family: 'Playfair Display', serif;
-      font-size: 2rem;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.4rem;
       font-weight: 700;
-      color: var(--accent);
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
     }
-    .stat-label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; }
 
-    /* ─── MARQUEE NOTICE ─── */
-    .notice-bar {
-      position: relative;
-      z-index: 1;
-      background: linear-gradient(90deg, rgba(192,110,243,0.15), rgba(232,160,69,0.15));
-      border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-      padding: 10px 0;
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-top: 5px;
+      font-weight: 500;
+    }
+
+    .stats-glass {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      display: inline-flex;
+      backdrop-filter: blur(20px);
       overflow: hidden;
     }
 
-    .notice-bar marquee {
-      font-size: 0.82rem;
-      color: var(--muted);
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-16px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
-    .notice-bar marquee span { color: var(--accent); font-weight: 600; }
-
-    /* ─── SEARCH & FILTER ─── */
-    .library-controls {
+    /* ─── MARQUEE ─── */
+    .marquee-wrap {
       position: relative;
       z-index: 1;
-      padding: 48px 40px 24px;
-      max-width: 1200px;
-      margin: 0 auto;
+      border-top: 1px solid var(--glass-border);
+      border-bottom: 1px solid var(--glass-border);
+      background: linear-gradient(90deg, rgba(167,139,250,0.05), rgba(240,168,78,0.05));
+      padding: 12px 0;
+      overflow: hidden;
     }
 
-    .section-title {
-      font-family: 'Playfair Display', serif;
-      font-size: 2rem;
-      font-weight: 700;
-      margin-bottom: 8px;
-    }
-
-    .section-subtitle { color: var(--muted); font-size: 0.95rem; margin-bottom: 32px; }
-
-    .controls-row {
+    .marquee-inner {
       display: flex;
-      gap: 12px;
+      gap: 48px;
+      animation: marqueeScroll 30s linear infinite;
+      white-space: nowrap;
+    }
+
+    .marquee-item {
+      font-size: 0.78rem;
+      color: var(--muted2);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .marquee-item span { color: var(--accent); font-weight: 600; }
+    .marquee-sep { color: var(--muted2); opacity: 0.3; }
+
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* ─── LIBRARY SECTION ─── */
+    .library-section {
+      position: relative;
+      z-index: 1;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 56px 32px 100px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .section-heading {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.4rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .section-sub {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 5px;
+      font-weight: 300;
+    }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 28px;
       flex-wrap: wrap;
     }
 
-    .search-box {
+    .search-wrap {
       flex: 1;
-      min-width: 240px;
+      min-width: 220px;
       position: relative;
     }
 
-    .search-box i {
+    .search-wrap i {
       position: absolute;
       left: 16px;
       top: 50%;
       transform: translateY(-50%);
-      color: var(--muted);
-      font-size: 14px;
+      color: var(--muted2);
+      font-size: 13px;
+      pointer-events: none;
     }
 
-    .search-box input {
+    .search-input {
       width: 100%;
-      padding: 12px 16px 12px 42px;
-      background: var(--surface2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
+      padding: 13px 16px 13px 44px;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
       color: var(--text);
-      font-family: 'DM Sans', sans-serif;
-      font-size: 0.9rem;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.88rem;
       outline: none;
-      transition: border-color 0.2s;
+      transition: all 0.25s;
+      backdrop-filter: blur(16px);
     }
 
-    .search-box input:focus { border-color: rgba(232,160,69,0.4); }
-    .search-box input::placeholder { color: var(--muted); }
+    .search-input:focus {
+      background: var(--glass-hover);
+      border-color: rgba(167,139,250,0.35);
+      box-shadow: 0 0 0 3px rgba(167,139,250,0.08);
+    }
 
-    .filter-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+    .search-input::placeholder { color: var(--muted2); }
 
-    .filter-btn {
-      padding: 11px 18px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface2);
+    /* Filters */
+    .filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-chip {
+      padding: 10px 18px;
+      border-radius: 99px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass);
       color: var(--muted);
-      font-family: 'DM Sans', sans-serif;
-      font-size: 0.82rem;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 500;
       cursor: pointer;
       transition: all 0.2s;
-      font-weight: 500;
       letter-spacing: 0.3px;
+      backdrop-filter: blur(10px);
     }
 
-    .filter-btn:hover, .filter-btn.active {
-      background: rgba(232,160,69,0.15);
-      border-color: rgba(232,160,69,0.4);
-      color: var(--accent);
+    .filter-chip:hover {
+      background: var(--glass-hover);
+      border-color: rgba(255,255,255,0.15);
+      color: var(--text);
+    }
+
+    .filter-chip.active {
+      background: linear-gradient(135deg, rgba(167,139,250,0.2), rgba(240,168,78,0.15));
+      border-color: rgba(167,139,250,0.4);
+      color: var(--accent2);
     }
 
     /* ─── BOOK GRID ─── */
-    .library {
-      position: relative;
-      z-index: 1;
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 16px 40px 80px;
-    }
-
     .books-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 20px;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 18px;
     }
 
+    /* ─── BOOK CARD ─── */
     .book-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
       overflow: hidden;
-      transition: all 0.3s ease;
-      cursor: pointer;
+      transition: all 0.35s cubic-bezier(0.23, 1, 0.32, 1);
       display: flex;
       flex-direction: column;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       animation: fadeUp 0.5s ease both;
+      cursor: pointer;
     }
 
     .book-card:hover {
-      transform: translateY(-6px);
-      border-color: rgba(232,160,69,0.25);
-      box-shadow: 0 20px 48px rgba(0,0,0,0.4), 0 0 0 1px rgba(232,160,69,0.1);
+      transform: translateY(-8px) scale(1.01);
+      border-color: rgba(255,255,255,0.16);
+      box-shadow:
+        0 24px 60px rgba(0,0,0,0.5),
+        0 0 0 1px rgba(255,255,255,0.07),
+        inset 0 1px 0 rgba(255,255,255,0.1);
     }
 
+    /* Cover */
     .book-cover {
-      height: 180px;
+      height: 185px;
+      position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
-      position: relative;
       overflow: hidden;
     }
 
-    .book-cover-inner {
-      width: 90px;
-      height: 130px;
-      border-radius: 6px;
+    .cover-grad {
+      position: absolute;
+      inset: 0;
+    }
+
+    .cover-noise {
+      position: absolute;
+      inset: 0;
+      opacity: 0.04;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+      background-size: 200px 200px;
+    }
+
+    .cover-spine {
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 5px;
+      background: rgba(0,0,0,0.3);
+    }
+
+    .cover-sheen {
+      position: absolute;
+      top: 0; right: 0;
+      width: 35%;
+      height: 100%;
+      background: linear-gradient(135deg, rgba(255,255,255,0.08) 0%, transparent 60%);
+    }
+
+    .cover-center {
+      position: relative;
+      z-index: 2;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      gap: 8px;
-      box-shadow: 6px 6px 20px rgba(0,0,0,0.5), -2px -2px 8px rgba(255,255,255,0.04);
-      position: relative;
-      z-index: 1;
+      gap: 10px;
     }
 
-    .book-cover-inner::before {
-      content: '';
-      position: absolute;
-      left: 0; top: 0; bottom: 0;
-      width: 8px;
-      background: rgba(0,0,0,0.25);
-      border-radius: 6px 0 0 6px;
+    .cover-icon-wrap {
+      width: 56px; height: 56px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.15);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.3);
     }
 
-    .book-cover-inner i { font-size: 28px; color: rgba(255,255,255,0.9); }
-    .book-cover-inner .cover-tag {
-      font-size: 0.6rem;
-      font-weight: 600;
+    .cover-label {
+      font-size: 0.64rem;
+      font-weight: 700;
+      letter-spacing: 2px;
       text-transform: uppercase;
-      letter-spacing: 1px;
-      color: rgba(255,255,255,0.7);
-      background: rgba(0,0,0,0.2);
-      padding: 2px 8px;
-      border-radius: 100px;
+      color: rgba(255,255,255,0.6);
+      background: rgba(0,0,0,0.25);
+      padding: 3px 10px;
+      border-radius: 99px;
+      border: 1px solid rgba(255,255,255,0.1);
     }
 
-    .book-cover-bg {
+    .cover-bottom-fade {
       position: absolute;
-      inset: 0;
-      opacity: 0.12;
+      bottom: 0; left: 0; right: 0;
+      height: 40%;
+      background: linear-gradient(to bottom, transparent, rgba(0,0,0,0.35));
     }
 
+    /* Body */
     .book-body {
-      padding: 16px;
+      padding: 18px 16px 16px;
       flex: 1;
       display: flex;
       flex-direction: column;
     }
 
-    .book-category {
-      font-size: 0.7rem;
-      font-weight: 600;
+    .book-cat {
+      font-size: 0.68rem;
+      font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 1px;
-      margin-bottom: 8px;
+      letter-spacing: 1.5px;
+      margin-bottom: 7px;
     }
 
     .book-title {
-      font-size: 0.9rem;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.05rem;
       font-weight: 600;
-      line-height: 1.4;
-      margin-bottom: 12px;
+      line-height: 1.35;
       flex: 1;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
+      margin-bottom: 14px;
     }
 
     .book-actions {
       display: flex;
       gap: 8px;
-      margin-top: auto;
     }
 
-    .btn-read, .btn-dl {
+    .btn-read {
       flex: 1;
-      padding: 8px;
-      border-radius: 8px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), #c87f30);
+      color: #0a0612;
       border: none;
-      font-family: 'DM Sans', sans-serif;
+      font-family: 'Outfit', sans-serif;
       font-size: 0.78rem;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
-      transition: all 0.2s;
       text-decoration: none;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
+      gap: 6px;
+      transition: all 0.2s;
+      letter-spacing: 0.3px;
     }
 
-    .btn-read {
-      background: linear-gradient(135deg, var(--accent), #d4852a);
-      color: #000;
+    .btn-read:hover {
+      transform: scale(1.03);
+      box-shadow: 0 6px 18px rgba(240,168,78,0.4);
     }
 
-    .btn-read:hover { transform: scale(1.03); box-shadow: 0 4px 14px rgba(232,160,69,0.35); }
-
-    .btn-dl {
-      background: var(--surface2);
-      border: 1px solid var(--border);
+    .btn-save {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
       color: var(--muted);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      text-decoration: none;
+      transition: all 0.2s;
+      flex-shrink: 0;
     }
 
-    .btn-dl:hover { border-color: rgba(192,110,243,0.4); color: var(--accent2); }
+    .btn-save:hover {
+      border-color: rgba(167,139,250,0.4);
+      color: var(--accent2);
+      background: rgba(167,139,250,0.08);
+    }
+
+    /* Category color dots */
+    .cat-children { color: #4ade80; }
+    .cat-cs { color: #60a5fa; }
+    .cat-languages { color: var(--accent); }
+    .cat-interview { color: var(--accent2); }
+    .cat-gk { color: #fb7185; }
+    .cat-ml { color: var(--accent3); }
+    .cat-web { color: #38bdf8; }
+
+    /* Cover themes */
+    .cv-blue { background: linear-gradient(145deg, #0f2a5e 0%, #0a1a3a 100%); }
+    .cv-purple { background: linear-gradient(145deg, #2d1a5e 0%, #1a0d38 100%); }
+    .cv-green { background: linear-gradient(145deg, #0d3d25 0%, #062010 100%); }
+    .cv-red { background: linear-gradient(145deg, #4a1212 0%, #250808 100%); }
+    .cv-teal { background: linear-gradient(145deg, #0d3d3d 0%, #041f1f 100%); }
+    .cv-orange { background: linear-gradient(145deg, #4a2a0a 0%, #231505 100%); }
+    .cv-indigo { background: linear-gradient(145deg, #1f1547 0%, #10092a 100%); }
+    .cv-rose { background: linear-gradient(145deg, #4a102c 0%, #250816 100%); }
 
     /* ─── EMPTY STATE ─── */
     .empty-state {
+      display: none;
       text-align: center;
       padding: 80px 20px;
       color: var(--muted);
-      display: none;
     }
 
-    .empty-state i { font-size: 3rem; margin-bottom: 16px; opacity: 0.4; display: block; }
+    .empty-state i {
+      font-size: 2.5rem;
+      opacity: 0.3;
+      margin-bottom: 16px;
+      display: block;
+    }
+
+    .empty-state p { font-size: 0.95rem; }
 
     /* ─── FOOTER ─── */
     footer {
       position: relative;
       z-index: 1;
-      background: var(--surface);
-      border-top: 1px solid var(--border);
-      padding: 48px 40px 32px;
+      background: rgba(8,11,20,0.9);
+      border-top: 1px solid var(--glass-border);
+      backdrop-filter: blur(30px);
+      padding: 56px 40px 36px;
       text-align: center;
     }
 
     .footer-logo {
-      font-family: 'Playfair Display', serif;
-      font-size: 1.5rem;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.8rem;
       font-weight: 700;
-      margin-bottom: 8px;
+      letter-spacing: 2px;
+      margin-bottom: 10px;
     }
 
     .footer-logo span { color: var(--accent); }
 
-    .footer-desc { color: var(--muted); font-size: 0.88rem; margin-bottom: 28px; }
-
-    .social-links { display: flex; justify-content: center; gap: 12px; margin-bottom: 32px; }
-
-    .social-links a {
-      width: 38px; height: 38px;
-      border-radius: 10px;
-      background: var(--surface2);
-      border: 1px solid var(--border);
+    .footer-desc {
       color: var(--muted);
-      display: grid; place-items: center;
+      font-size: 0.85rem;
+      margin-bottom: 32px;
+      font-weight: 300;
+    }
+
+    .social-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 36px;
+    }
+
+    .soc-btn {
+      width: 42px; height: 42px;
+      border-radius: 12px;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      color: var(--muted);
+      display: grid;
+      place-items: center;
       font-size: 14px;
       text-decoration: none;
       transition: all 0.2s;
+      backdrop-filter: blur(10px);
     }
 
-    .social-links a:hover { color: var(--accent); border-color: rgba(232,160,69,0.3); }
+    .soc-btn:hover {
+      color: var(--accent);
+      border-color: rgba(240,168,78,0.35);
+      background: rgba(240,168,78,0.07);
+      transform: translateY(-2px);
+    }
 
-    .footer-bottom {
-      color: var(--muted);
+    .footer-copy {
+      color: var(--muted2);
       font-size: 0.78rem;
-      border-top: 1px solid var(--border);
+      border-top: 1px solid var(--glass-border);
       padding-top: 24px;
+      line-height: 2;
     }
 
-    .footer-bottom a { color: var(--accent); text-decoration: none; }
+    .footer-copy a { color: var(--accent); text-decoration: none; }
 
-    /* ─── POPUP / MODAL ─── */
+    /* ─── SCROLL TOP ─── */
+    #scrollTop {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      width: 46px; height: 46px;
+      border-radius: 14px;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      cursor: pointer;
+      z-index: 50;
+      opacity: 0;
+      transform: translateY(16px);
+      transition: all 0.3s;
+      backdrop-filter: blur(20px);
+    }
+
+    #scrollTop.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    #scrollTop:hover {
+      color: var(--accent);
+      border-color: rgba(240,168,78,0.35);
+      transform: translateY(-3px);
+    }
+
+    /* ─── MODAL ─── */
     .modal-overlay {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.8);
-      z-index: 200;
+      background: rgba(0,0,0,0.75);
+      z-index: 500;
       place-items: center;
-      backdrop-filter: blur(8px);
+      backdrop-filter: blur(12px);
     }
 
     .modal-overlay.open { display: grid; }
 
-    .modal {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 36px;
+    .modal-box {
+      background: rgba(14,17,30,0.95);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 40px;
       max-width: 440px;
-      width: 90%;
+      width: 92%;
       position: relative;
-      box-shadow: 0 40px 80px rgba(0,0,0,0.6);
-      animation: popIn 0.3s ease;
+      box-shadow: 0 40px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.05);
+      animation: modalIn 0.35s cubic-bezier(0.23, 1, 0.32, 1) both;
+      backdrop-filter: blur(30px);
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.93) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
     }
 
     .modal-close {
       position: absolute;
       top: 16px; right: 16px;
-      background: var(--surface2);
-      border: 1px solid var(--border);
+      width: 34px; height: 34px;
+      border-radius: 10px;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
       color: var(--muted);
-      width: 32px; height: 32px;
-      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
       cursor: pointer;
-      display: grid; place-items: center;
-      font-size: 14px;
       transition: all 0.2s;
     }
 
-    .modal-close:hover { color: var(--text); }
+    .modal-close:hover { color: var(--text); border-color: rgba(255,255,255,0.2); }
 
-    .modal h3 {
-      font-family: 'Playfair Display', serif;
-      font-size: 1.4rem;
+    .modal-icon {
+      font-size: 2.5rem;
+      margin-bottom: 16px;
+      display: block;
+    }
+
+    .modal-box h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.7rem;
+      font-weight: 700;
       margin-bottom: 12px;
       color: var(--accent);
     }
 
-    .modal p { color: var(--muted); line-height: 1.7; font-size: 0.92rem; }
-
-    /* ─── SCROLL TO TOP ─── */
-    .scroll-top {
-      position: fixed;
-      bottom: 28px; right: 28px;
-      width: 44px; height: 44px;
-      background: linear-gradient(135deg, var(--accent), var(--accent2));
-      border-radius: 12px;
-      border: none;
-      color: #000;
-      font-size: 16px;
-      cursor: pointer;
-      display: grid; place-items: center;
-      z-index: 50;
-      opacity: 0;
-      transition: opacity 0.3s, transform 0.2s;
-      transform: translateY(10px);
-    }
-
-    .scroll-top.visible { opacity: 1; transform: translateY(0); }
-    .scroll-top:hover { transform: translateY(-2px); }
-
-    /* ─── ANIMATIONS ─── */
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(20px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    @keyframes popIn {
-      from { opacity: 0; transform: scale(0.9); }
-      to   { opacity: 1; transform: scale(1); }
-    }
-
-    /* ─── LOADER ─── */
-    .loader {
-      position: fixed;
-      inset: 0;
-      background: var(--bg);
-      z-index: 1000;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-direction: column;
-      gap: 20px;
-      transition: opacity 0.5s;
-    }
-
-    .loader-ring {
-      width: 60px; height: 60px;
-      border: 3px solid var(--border);
-      border-top-color: var(--accent);
-      border-radius: 50%;
-      animation: spin 1s linear infinite;
-    }
-
-    .loader-text {
-      font-family: 'Playfair Display', serif;
-      font-size: 1.1rem;
+    .modal-box p {
       color: var(--muted);
+      line-height: 1.75;
+      font-size: 0.9rem;
+      font-weight: 300;
     }
 
-    @keyframes spin { to { transform: rotate(360deg); } }
+    .modal-box .notice {
+      margin-top: 18px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: rgba(56,232,200,0.07);
+      border: 1px solid rgba(56,232,200,0.15);
+      color: var(--accent3);
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
 
     /* ─── RESPONSIVE ─── */
     @media (max-width: 768px) {
-      nav { padding: 14px 20px; }
-      .nav-links { display: none; }
-      .library-controls, .library { padding-left: 20px; padding-right: 20px; }
-      .hero { padding: 70px 20px 60px; }
-      .hero-stats { gap: 24px; }
-      .books-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+      nav { padding: 0 20px; }
+      .nav-pill { display: none; }
+      .hero { padding: 60px 20px 48px; min-height: auto; }
+      .stats-glass { flex-direction: column; }
+      .stat-card { border-right: none; border-bottom: 1px solid var(--glass-border); }
+      .stat-card:last-child { border-bottom: none; }
+      .library-section { padding: 36px 16px 80px; }
+      .books-grid { grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 14px; }
+      footer { padding: 40px 20px 28px; }
     }
-
-    /* ─── BOOK COLOR THEMES ─── */
-    .theme-blue { background: linear-gradient(135deg, #1a3a6e, #0d1f3e); }
-    .theme-purple { background: linear-gradient(135deg, #3a1a6e, #1f0d3e); }
-    .theme-green { background: linear-gradient(135deg, #1a4a2e, #0d2318); }
-    .theme-red { background: linear-gradient(135deg, #5e1a1a, #2e0d0d); }
-    .theme-teal { background: linear-gradient(135deg, #1a4a4a, #0d2323); }
-    .theme-orange { background: linear-gradient(135deg, #5e3a1a, #2e1a0d); }
-    .theme-indigo { background: linear-gradient(135deg, #2a1a5e, #150d2e); }
-    .theme-rose { background: linear-gradient(135deg, #5e1a3a, #2e0d1a); }
-
-    .cat-children { color: #4ade80; }
-    .cat-cs { color: #60a5fa; }
-    .cat-languages { color: #f59e0b; }
-    .cat-interview { color: #c084fc; }
-    .cat-gk { color: #fb7185; }
-    .cat-ml { color: #34d399; }
-    .cat-web { color: #38bdf8; }
   </style>
 </head>
 <body>
 
+<!-- BG -->
+<div class="bg-layer">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+</div>
+<div class="grid-lines"></div>
+
 <!-- LOADER -->
-<div class="loader" id="loader">
-  <div class="loader-ring"></div>
-  <div class="loader-text">Loading Library…</div>
+<div id="loader">
+  <div class="loader-logo">SKMP LIBRARY</div>
+  <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
 </div>
 
-<!-- MODAL -->
+<!-- WELCOME MODAL -->
 <div class="modal-overlay" id="welcomeModal">
-  <div class="modal">
+  <div class="modal-box">
     <button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button>
-    <h3>📚 Welcome to SKMP BOOK PORTAL</h3>
-    <p>Access 100+ free PDF books across Computer Science, Programming, GK, Children's Literature, and more. Updated daily. Recommended by universities and institutions across India.</p>
-    <br>
-    <p style="color: var(--accent); font-size:0.82rem; font-weight:600;">🔔 Portal updated by SKMP INFOTECH TECHNOLOGIES. New books added daily!</p>
+    <span class="modal-icon">📚</span>
+    <h3>Welcome to SKMP Book Portal</h3>
+    <p>Access 100+ free PDF books across Computer Science, Programming, GK, Children's Literature, and more — curated and updated daily for learners across India.</p>
+    <div class="notice">🔔 Updated daily by SKMP Infotech Technologies — new titles added every day!</div>
   </div>
 </div>
 
-<!-- NAVBAR -->
+<!-- NAV -->
 <nav>
-  <a href="#" class="logo">
+  <a class="logo" href="#">
     <div class="logo-icon">📚</div>
-    <div class="logo-text">SKMP <span>BOOK PORTAL</span></div>
+    <div class="logo-name">SKMP <span>PORTAL</span></div>
   </a>
-  <ul class="nav-links">
-    <li><a href="#">Home</a></li>
-  </ul>
+  <div class="nav-pill">
+    <a href="#" class="active">Home</a>
+    <a href="#">Library</a>
+    <a href="#">About</a>
+  </div>
+  <div class="nav-right">
+    <div class="nav-badge"><div class="live-dot"></div> Live</div>
+  </div>
 </nav>
 
 <!-- HERO -->
 <section class="hero">
-  <div class="hero-badge"><i class="fas fa-circle"></i> Live — Updated Daily</div>
-  <h1>Your Free<br><span class="gradient">Digital Library</span></h1>
-  <p>Explore 100+ curated PDF books on programming, computer science, languages & more — all free to read and download.</p>
-  <div class="hero-stats">
-    <div class="stat"><div class="stat-num">100+</div><div class="stat-label">Books</div></div>
-    <div class="stat"><div class="stat-num">8+</div><div class="stat-label">Categories</div></div>
-    <div class="stat"><div class="stat-num">Free</div><div class="stat-label">Always</div></div>
+  <div class="hero-eyebrow"><i class="fas fa-sparkles"></i>&nbsp; Free for all learners</div>
+  <h1>Your Free<br><em>Digital Library</em></h1>
+  <p class="hero-sub">Explore 100+ curated books on programming, computer science, languages & more — completely free to read and download.</p>
+  <div class="hero-actions">
+    <a href="#library" class="btn-primary"><i class="fas fa-book-open"></i> Browse Books</a>
+    <a href="#library" class="btn-ghost"><i class="fas fa-search"></i> Search Titles</a>
+  </div>
+  <div class="stats-glass">
+    <div class="stat-card">
+      <div class="stat-num">100+</div>
+      <div class="stat-label">Books</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">8+</div>
+      <div class="stat-label">Categories</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">Free</div>
+      <div class="stat-label">Always</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">Daily</div>
+      <div class="stat-label">Updates</div>
+    </div>
   </div>
 </section>
 
-<!-- NOTICE BAR -->
-<div class="notice-bar">
-  <marquee>
-    <span>📢 Notice:</span> Terms & Conditions updated by SKMP INFOTECH TECHNOLOGIES Office &nbsp;|&nbsp;
-    Recommended by all Universities & Institutions &nbsp;|&nbsp;
-    New books added every day — stay tuned! &nbsp;|&nbsp;
-    <span>🎓 Free for all learners</span>
-  </marquee>
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-inner" id="marqueeInner"></div>
 </div>
 
-<!-- CONTROLS -->
-<div class="library-controls">
-  <h2 class="section-title">Browse the Collection</h2>
-  <p class="section-subtitle">Find your next read — filter by category or search by title</p>
-  <div class="controls-row">
-    <div class="search-box">
-      <i class="fas fa-search"></i>
-      <input type="text" id="searchInput" placeholder="Search books…" oninput="filterBooks()">
-    </div>
-    <div class="filter-btns">
-      <button class="filter-btn active" onclick="setFilter('all', this)">All</button>
-      <button class="filter-btn" onclick="setFilter('children', this)">Children</button>
-      <button class="filter-btn" onclick="setFilter('cs', this)">Computer Sci</button>
-      <button class="filter-btn" onclick="setFilter('web', this)">Web Dev</button>
-      <button class="filter-btn" onclick="setFilter('languages', this)">Languages</button>
-      <button class="filter-btn" onclick="setFilter('interview', this)">Interview Prep</button>
-      <button class="filter-btn" onclick="setFilter('gk', this)">GK</button>
-      <button class="filter-btn" onclick="setFilter('ml', this)">ML / Data</button>
+<!-- LIBRARY -->
+<section class="library-section" id="library">
+  <div class="section-header">
+    <div>
+      <h2 class="section-heading">Browse the Collection</h2>
+      <p class="section-sub">Filter by category or search by title to find your next read</p>
     </div>
   </div>
-</div>
 
-<!-- BOOK GRID -->
-<main class="library">
+  <div class="controls">
+    <div class="search-wrap">
+      <i class="fas fa-search"></i>
+      <input class="search-input" type="text" id="searchInput" placeholder="Search books by title…" oninput="filterBooks()">
+    </div>
+  </div>
+
+  <div class="filters" id="filterRow"></div>
+
+  <div style="height:24px"></div>
   <div class="books-grid" id="booksGrid"></div>
   <div class="empty-state" id="emptyState">
     <i class="fas fa-book-open"></i>
     <p>No books found. Try a different search or filter.</p>
   </div>
-</main>
+</section>
 
 <!-- FOOTER -->
 <footer>
   <div class="footer-logo">SKMP <span>BOOK PORTAL</span></div>
-  <p class="footer-desc">Free knowledge for everyone — powered by SKMP INFOTECH TECHNOLOGIES</p>
-  <div class="social-links">
-    <a href="https://www.facebook.com/people/Skmp-Infotech-Technologies/61577029706413/?rdid=Db6e9vZNfihM4C3H&share_url=https%3A%2F%2Fwww.facebook.com%2Fshare%2F1BVSUAFkbH%2F" target="_blank"><i class="fab fa-facebook-f"></i></a>
-    <a href="https://x.com/suzen43282" target="_blank"><i class="fab fa-twitter"></i></a>
-    <a href="https://www.youtube.com/@SKMPGROUP" target="_blank"><i class="fab fa-youtube"></i></a>
-    <a href="www.linkedin.com/in/er-suzen-kumar-mohanty-4064b824a" target="_blank"><i class="fab fa-linkedin-in"></i></a>
-    <a href="https://www.instagram.com/skmpcompanypvtltd" target="_blank"><i class="fab fa-instagram"></i></a>
-    <a href="https://wa.me/+918596048857" target="_blank"><i class="fab fa-whatsapp"></i></a>
+  <p class="footer-desc">Free knowledge for everyone — powered by SKMP Infotech Technologies</p>
+  <div class="social-row">
+    <a class="soc-btn" href="https://www.facebook.com/people/Skmp-Infotech-Technologies/61577029706413/" target="_blank"><i class="fab fa-facebook-f"></i></a>
+    <a class="soc-btn" href="https://x.com/suzen43282" target="_blank"><i class="fab fa-twitter"></i></a>
+    <a class="soc-btn" href="https://www.youtube.com/@SKMPGROUP" target="_blank"><i class="fab fa-youtube"></i></a>
+    <a class="soc-btn" href="https://www.linkedin.com/in/er-suzen-kumar-mohanty-4064b824a" target="_blank"><i class="fab fa-linkedin-in"></i></a>
+    <a class="soc-btn" href="https://www.instagram.com/skmpcompanypvtltd" target="_blank"><i class="fab fa-instagram"></i></a>
+    <a class="soc-btn" href="https://wa.me/+918596048857" target="_blank"><i class="fab fa-whatsapp"></i></a>
   </div>
-  <div class="footer-bottom">
+  <div class="footer-copy">
     <p>&copy; 2026 SKMP Infotech Technologies. All rights reserved. Made with ♥ by Suzen Kumar Mohanty.</p>
-    <p style="margin-top:8px;"><a href="Skmp Foundation Free Reading Book Portal PRIVACY POLICEY.html">Privacy Policy & Terms</a></p>
+    <p><a href="Skmp Foundation Free Reading Book Portal PRIVACY POLICEY.html">Privacy Policy & Terms</a></p>
   </div>
 </footer>
 
-<button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">
-  <i class="fas fa-arrow-up"></i>
-</button>
+<button id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})"><i class="fas fa-arrow-up"></i></button>
 
 <script>
+const catMeta = {
+  children:  { label: "Children",      color: "#4ade80" },
+  cs:        { label: "Computer Sci",  color: "#60a5fa" },
+  web:       { label: "Web Dev",       color: "#38bdf8" },
+  languages: { label: "Languages",     color: "#f0a84e" },
+  interview: { label: "Interview Prep",color: "#a78bfa" },
+  gk:        { label: "GK",            color: "#fb7185" },
+  ml:        { label: "ML / Data",     color: "#38e8c8" },
+};
+
 const books = [
-  // Children
-  { title: "Hide and Seek", cat: "children", icon: "fa-child", theme: "theme-green", read: "https://drive.google.com/file/d/1_SSuIVFLy9Wu6iz3aXBvGBP84kNQJXY5/view?usp=sharing", dl: "https://drive.google.com/file/d/1_SSuIVFLy9Wu6iz3aXBvGBP84kNQJXY5/view?usp=sharing" },
-  { title: "Ginger the Giraffe", cat: "children", icon: "fa-paw", theme: "theme-teal", read: "https://drive.google.com/file/d/1KDycgqv3X_kMAwHs2JEp8czhq-4H8ZuT/view?usp=sharing", dl: "https://drive.google.com/file/d/1KDycgqv3X_kMAwHs2JEp8czhq-4H8ZuT/view?usp=sharing" },
-  { title: "Sunny Meadows Woodland School", cat: "children", icon: "fa-sun", theme: "theme-orange", read: "https://drive.google.com/file/d/1GYlawgUf_yipErTJbeGPoqje8RIpRM33/view?usp=sharing", dl: "https://drive.google.com/file/d/1GYlawgUf_yipErTJbeGPoqje8RIpRM33/view?usp=sharing" },
-
-  // GK
-  { title: "GK Book 2024", cat: "gk", icon: "fa-globe", theme: "theme-red", read: "https://drive.google.com/file/d/1lRQs7L2ADL09t4EZ_PsXcyBHCcUYMNUt/view?usp=drive_link", dl: "https://drive.google.com/file/d/1lRQs7L2ADL09t4EZ_PsXcyBHCcUYMNUt/view?usp=drive_link" },
-  { title: "GK Book", cat: "gk", icon: "fa-globe-asia", theme: "theme-rose", read: "https://drive.google.com/file/d/1vn39cqMR3y_ccf46iVFYW3vpjQ9XafXp/view?usp=drive_link", dl: "https://drive.google.com/file/d/1vn39cqMR3y_ccf46iVFYW3vpjQ9XafXp/view?usp=drive_link" },
-
-  // Languages
-  { title: "Learn English Book 1", cat: "languages", icon: "fa-language", theme: "theme-blue", read: "https://drive.google.com/file/d/1CFyOrdg2TSZSAkTMTqccyfNd9RFJNsX4/view?usp=drive_link", dl: "https://drive.google.com/file/d/1CFyOrdg2TSZSAkTMTqccyfNd9RFJNsX4/view?usp=drive_link" },
-  { title: "Learn English Book 2", cat: "languages", icon: "fa-spell-check", theme: "theme-indigo", read: "https://drive.google.com/file/d/14RgU0XTina91ZPStWddhl9n3GIVfIBor/view?usp=drive_link", dl: "https://drive.google.com/file/d/14RgU0XTina91ZPStWddhl9n3GIVfIBor/view?usp=drive_link" },
-  { title: "Spoken English Book", cat: "languages", icon: "fa-microphone", theme: "theme-purple", read: "https://drive.google.com/file/d/1Amzi9Ne5GiJpsNLcCNGAxhQWwUwe9R0Z/view?usp=drive_link", dl: "https://drive.google.com/file/d/1Amzi9Ne5GiJpsNLcCNGAxhQWwUwe9R0Z/view?usp=drive_link" },
-  { title: "CCC Book (Hindi)", cat: "cs", icon: "fa-book", theme: "theme-orange", read: "https://drive.google.com/file/d/1jmzxpSwZX-MsQgwBaIYsh9WUCA02v-sj/view?usp=drive_link", dl: "https://drive.google.com/file/d/1jmzxpSwZX-MsQgwBaIYsh9WUCA02v-sj/view?usp=drive_link" },
-  { title: "CCC Book (English)", cat: "cs", icon: "fa-book-open", theme: "theme-teal", read: "https://drive.google.com/file/d/146xRnpH8iUdRFCd6b_P3S87MgQAX3C_I/view?usp=drive_link", dl: "https://drive.google.com/file/d/146xRnpH8iUdRFCd6b_P3S87MgQAX3C_I/view?usp=drive_link" },
-
-  // CS
-  { title: "Let Us C", cat: "cs", icon: "fa-code", theme: "theme-blue", read: "https://drive.google.com/file/d/1RAznOISOjqcSvOJIXPWi613oBOtCqvL8/view?usp=drive_link", dl: "https://drive.google.com/file/d/1RAznOISOjqcSvOJIXPWi613oBOtCqvL8/view?usp=drive_link" },
-  { title: "Let Us Python", cat: "cs", icon: "fa-python", theme: "theme-green", read: "https://drive.google.com/file/d/1f9k9AN3M00IKlKDGyCA0HuC04KYZcGU-/view?usp=drive_link", dl: "https://drive.google.com/file/d/1f9k9AN3M00IKlKDGyCA0HuC04KYZcGU-/view?usp=drive_link" },
-  { title: "Let Us Java", cat: "cs", icon: "fa-coffee", theme: "theme-red", read: "https://drive.google.com/file/d/1YwOCGBQer0Jc7JYHqVDENCbNjiPipIye/view?usp=drive_link", dl: "https://drive.google.com/file/d/1YwOCGBQer0Jc7JYHqVDENCbNjiPipIye/view?usp=drive_link" },
-  { title: "PHP Notes", cat: "cs", icon: "fa-php", theme: "theme-purple", read: "https://drive.google.com/file/d/1GOx4YDraKhb3NURrKdnZiR9l1pCOQgXF/view?usp=drive_link", dl: "https://drive.google.com/file/d/1GOx4YDraKhb3NURrKdnZiR9l1pCOQgXF/view?usp=drive_link" },
-  { title: "Hardware Book", cat: "cs", icon: "fa-microchip", theme: "theme-indigo", read: "https://drive.google.com/file/d/1-nUVesqq_ignC9bv_MWWbBPkHdXE0eUY/view?usp=drive_link", dl: "https://drive.google.com/file/d/1-nUVesqq_ignC9bv_MWWbBPkHdXE0eUY/view?usp=drive_link" },
-  { title: "Front End Developer Book", cat: "web", icon: "fa-laptop-code", theme: "theme-teal", read: "https://drive.google.com/file/d/1QTqsApB29OZJuuTjuRvYiCOTGHhJRrAc/view?usp=drive_link", dl: "https://drive.google.com/file/d/1QTqsApB29OZJuuTjuRvYiCOTGHhJRrAc/view?usp=drive_link" },
-  { title: "Web Technologies Lab", cat: "web", icon: "fa-globe", theme: "theme-blue", read: "https://drive.google.com/file/d/12daPCILj_IHS4hIG5mQZmp4GIX_mlvz9/view?usp=drive_link", dl: "https://drive.google.com/file/d/12daPCILj_IHS4hIG5mQZmp4GIX_mlvz9/view?usp=drive_link" },
-
-  // Web Dev
-  { title: "HTML Notes", cat: "web", icon: "fa-html5", theme: "theme-orange", read: "https://drive.google.com/file/d/16SfI4VYWAaV8caAQvd03KPNrjEihF0AG/view?usp=drive_link", dl: "https://drive.google.com/file/d/16SfI4VYWAaV8caAQvd03KPNrjEihF0AG/view?usp=drive_link" },
-  { title: "HTML Handwritten Notes", cat: "web", icon: "fa-html5", theme: "theme-red", read: "https://drive.google.com/file/d/1vsrdIfBUBX8cRzdrCs1fIywLvfJipbno/view?usp=drive_link", dl: "https://drive.google.com/file/d/1vsrdIfBUBX8cRzdrCs1fIywLvfJipbno/view?usp=drive_link" },
-  { title: "CSS Notes", cat: "web", icon: "fa-css3-alt", theme: "theme-blue", read: "https://drive.google.com/file/d/11Z9ZXSCtHG-862JxC3LiXXtnmCIqq-8p/view?usp=drive_link", dl: "https://drive.google.com/file/d/11Z9ZXSCtHG-862JxC3LiXXtnmCIqq-8p/view?usp=drive_link" },
-  { title: "CSS Professional Notes", cat: "web", icon: "fa-css3", theme: "theme-indigo", read: "https://drive.google.com/file/d/18ZTyyv9vbeMltVdwq3X3gfc_Nt_9rp8C/view?usp=drive_link", dl: "https://drive.google.com/file/d/18ZTyyv9vbeMltVdwq3X3gfc_Nt_9rp8C/view?usp=drive_link" },
-  { title: "JavaScript Notes", cat: "web", icon: "fa-js", theme: "theme-orange", read: "https://drive.google.com/file/d/1ZuOI1JCFnU0wLmWpNULkwN31jC4nUYv-/view?usp=drive_link", dl: "https://drive.google.com/file/d/1ZuOI1JCFnU0wLmWpNULkwN31jC4nUYv-/view?usp=drive_link" },
-  { title: "Handwritten JavaScript Notes", cat: "web", icon: "fa-js-square", theme: "theme-teal", read: "BOOK3/Handwritten JavaScript Notes .pdf", dl: "BOOK3/Handwritten JavaScript Notes .pdf" },
-  { title: "JavaScript Handwritten Notes", cat: "web", icon: "fa-js", theme: "theme-green", read: "https://drive.google.com/file/d/1E2tyyEQyp0UwU9eGNeoUK0W9BnTsmLFo/view?usp=drive_link", dl: "https://drive.google.com/file/d/1E2tyyEQyp0UwU9eGNeoUK0W9BnTsmLFo/view?usp=drive_link" },
-  { title: "JavaScript Book", cat: "web", icon: "fa-code", theme: "theme-rose", read: "https://drive.google.com/file/d/1j_KY8As4CdGggIuGVKPr5cYBZRzlmPdF/view?usp=sharing", dl: "https://drive.google.com/file/d/1j_KY8As4CdGggIuGVKPr5cYBZRzlmPdF/view?usp=sharing" },
-  { title: "Bootstrap Tutorial PDF", cat: "web", icon: "fa-bootstrap", theme: "theme-purple", read: "https://drive.google.com/file/d/1_6lU_Lu4NDDYjBnx9FoWlLA9srtbqavj/view?usp=drive_link", dl: "https://drive.google.com/file/d/1_6lU_Lu4NDDYjBnx9FoWlLA9srtbqavj/view?usp=drive_link" },
-  { title: "Bootstrap Cheat Sheet", cat: "web", icon: "fa-table", theme: "theme-indigo", read: "https://drive.google.com/file/d/14DwJaGmhoVcFaIvZXKWv2K-PmYvhMK3w/view?usp=drive_link", dl: "https://drive.google.com/file/d/14DwJaGmhoVcFaIvZXKWv2K-PmYvhMK3w/view?usp=drive_link" },
-  { title: "React JS Guide", cat: "web", icon: "fa-react", theme: "theme-teal", read: "https://drive.google.com/file/d/15VhS0tns-6-8H-RbqmBfhKQ0AcNquUEQ/view?usp=drive_link", dl: "https://drive.google.com/file/d/15VhS0tns-6-8H-RbqmBfhKQ0AcNquUEQ/view?usp=drive_link" },
-  { title: "React Tutorial PDF", cat: "web", icon: "fa-react", theme: "theme-blue", read: "https://drive.google.com/file/d/170WDdGyKDZ2da6fFlFDHtsDv9HfiUVX8/view?usp=drive_link", dl: "https://drive.google.com/file/d/170WDdGyKDZ2da6fFlFDHtsDv9HfiUVX8/view?usp=drive_link" },
-  { title: "React Beginner's Handbook", cat: "web", icon: "fa-react", theme: "theme-green", read: "https://drive.google.com/file/d/1EoKj45EY38HOxLjjrxyNZQ-hK8VSbAzj/view?usp=drive_link", dl: "https://drive.google.com/file/d/1EoKj45EY38HOxLjjrxyNZQ-hK8VSbAzj/view?usp=drive_link" },
-  { title: "React JS Book", cat: "web", icon: "fa-react", theme: "theme-rose", read: "https://drive.google.com/file/d/1B1bBBZpU3_XXHYuiiQ2E1cYKmzLtQCEm/view?usp=sharing", dl: "https://drive.google.com/file/d/1B1bBBZpU3_XXHYuiiQ2E1cYKmzLtQCEm/view?usp=sharing" },
-  { title: "HTML & CSS Crash Course", cat: "web", icon: "fa-layer-group", theme: "theme-orange", read: "https://drive.google.com/file/d/1F4RvUHCCTZ3LtDspujP_bx6HcNW1ZcH_/view?usp=drive_link", dl: "https://drive.google.com/file/d/1F4RvUHCCTZ3LtDspujP_bx6HcNW1ZcH_/view?usp=drive_link" },
-  { title: "XML Basic Notes", cat: "web", icon: "fa-file-code", theme: "theme-red", read: "https://drive.google.com/file/d/1nX4ozxpPgPW-aVOduHEo3wdNbME9t2yX/view?usp=drive_link", dl: "https://drive.google.com/file/d/1nX4ozxpPgPW-aVOduHEo3wdNbME9t2yX/view?usp=drive_link" },
-  { title: "XML Handbook", cat: "web", icon: "fa-code", theme: "theme-purple", read: "https://drive.google.com/file/d/1qZqdWXGGntHLuWzoqJWftJNpfEXZPiIp/view?usp=drive_link", dl: "https://drive.google.com/file/d/1qZqdWXGGntHLuWzoqJWftJNpfEXZPiIp/view?usp=drive_link" },
-  { title: "Complete Node.js Dev Course", cat: "web", icon: "fa-node-js", theme: "theme-green", read: "https://drive.google.com/file/d/1PUvLpj0TPyy3FA4RlziJOKPAFR5koKJO/view?usp=drive_link", dl: "https://drive.google.com/file/d/1PUvLpj0TPyy3FA4RlziJOKPAFR5koKJO/view?usp=drive_link" },
-  { title: "What is an API?", cat: "web", icon: "fa-plug", theme: "theme-teal", read: "https://drive.google.com/file/d/1S9GUabKjsDhZHuraaC--Rrk7LnGB-mgH/view?usp=drive_link", dl: "https://drive.google.com/file/d/1S9GUabKjsDhZHuraaC--Rrk7LnGB-mgH/view?usp=drive_link" },
-  { title: "API Reference", cat: "web", icon: "fa-book-open", theme: "theme-indigo", read: "https://drive.google.com/file/d/1Pv9lpuOFMwUXjRvjNmCOQY9wolVpEzh0/view?usp=drive_link", dl: "https://drive.google.com/file/d/1Pv9lpuOFMwUXjRvjNmCOQY9wolVpEzh0/view?usp=drive_link" },
-  { title: "GIT Professional Notes", cat: "web", icon: "fa-git-alt", theme: "theme-orange", read: "https://drive.google.com/file/d/11YLgIPNETKE3x9aZdoh4sZfi7J8Jhibo/view?usp=drive_link", dl: "https://drive.google.com/file/d/11YLgIPNETKE3x9aZdoh4sZfi7J8Jhibo/view?usp=drive_link" },
-  { title: "Git Cheat Sheet", cat: "web", icon: "fa-github", theme: "theme-red", read: "https://drive.google.com/file/d/10kpbIdZNVQ9m2Go_XpGGWsbNTUgcKZQR/view?usp=sharing", dl: "https://drive.google.com/file/d/10kpbIdZNVQ9m2Go_XpGGWsbNTUgcKZQR/view?usp=sharing" },
-  { title: "Intro to Computer Networking", cat: "cs", icon: "fa-network-wired", theme: "theme-blue", read: "https://drive.google.com/file/d/1beSZ1FUjYiy7myKEn5p8j-Ic8PWGHbNC/view?usp=drive_link", dl: "https://drive.google.com/file/d/1beSZ1FUjYiy7myKEn5p8j-Ic8PWGHbNC/view?usp=drive_link" },
-
-  // CS / Data Structures
-  { title: "Data Structure Handwritten Notes", cat: "cs", icon: "fa-project-diagram", theme: "theme-purple", read: "https://drive.google.com/file/d/1BTZgY1uXHVlhMRi6423w4TNlDCgKn5XD/view?usp=drive_link", dl: "https://drive.google.com/file/d/1BTZgY1uXHVlhMRi6423w4TNlDCgKn5XD/view?usp=drive_link" },
-  { title: "DSA Advanced Notes", cat: "cs", icon: "fa-sitemap", theme: "theme-rose", read: "https://drive.google.com/file/d/1augfv5SNF9_ZJoFNyUJdWehGfOdhEqwg/view?usp=drive_link", dl: "https://drive.google.com/file/d/1augfv5SNF9_ZJoFNyUJdWehGfOdhEqwg/view?usp=drive_link" },
-  { title: "DSA Fundamentals", cat: "cs", icon: "fa-list-ol", theme: "theme-indigo", read: "https://drive.google.com/file/d/1VuKcxEEIuwqr6APa6EKzSCLAc1au1plk/view?usp=drive_link", dl: "https://drive.google.com/file/d/1VuKcxEEIuwqr6APa6EKzSCLAc1au1plk/view?usp=drive_link" },
-  { title: "OOPS Concept in Java", cat: "cs", icon: "fa-cubes", theme: "theme-blue", read: "https://drive.google.com/file/d/1FUdCZ97wwqxStMY56YgeWaTwwT-fpmaE/view?usp=drive_link", dl: "https://drive.google.com/file/d/1FUdCZ97wwqxStMY56YgeWaTwwT-fpmaE/view?usp=drive_link" },
-  { title: "OOPS Notes 4", cat: "cs", icon: "fa-cube", theme: "theme-teal", read: "https://drive.google.com/file/d/1wVVy47SfxtqIcaxzDzGwTeQPfTcojtCE/view?usp=drive_link", dl: "https://drive.google.com/file/d/1wVVy47SfxtqIcaxzDzGwTeQPfTcojtCE/view?usp=drive_link" },
-  { title: "Basic of SQL", cat: "cs", icon: "fa-database", theme: "theme-green", read: "https://drive.google.com/file/d/1GAHZffrOHohwOwdiU1EVI4Yzkj4klTMy/view?usp=drive_link", dl: "https://drive.google.com/file/d/1GAHZffrOHohwOwdiU1EVI4Yzkj4klTMy/view?usp=drive_link" },
-  { title: "SQL Handwritten Notes 1", cat: "cs", icon: "fa-table", theme: "theme-orange", read: "https://drive.google.com/file/d/1U3LctnlNX2w36UPAHYsDcPzvCZrkW55u/view?usp=drive_link", dl: "https://drive.google.com/file/d/1U3LctnlNX2w36UPAHYsDcPzvCZrkW55u/view?usp=drive_link" },
-  { title: "SQL Handwritten Notes 2", cat: "cs", icon: "fa-database", theme: "theme-red", read: "https://drive.google.com/file/d/1_BPF7cbs5l6ycpKUQB27ZOgvayCZ-OoZ/view?usp=drive_link", dl: "https://drive.google.com/file/d/1_BPF7cbs5l6ycpKUQB27ZOgvayCZ-OoZ/view?usp=drive_link" },
-  { title: "SQL Handwritten Notes", cat: "cs", icon: "fa-database", theme: "theme-purple", read: "https://drive.google.com/file/d/1HLRRnbhoI4JBpbd5UOwSo3wkSM4DYlIY/view?usp=sharing", dl: "https://drive.google.com/file/d/1HLRRnbhoI4JBpbd5UOwSo3wkSM4DYlIY/view?usp=sharing" },
-  { title: "Advance SQL Concepts", cat: "cs", icon: "fa-server", theme: "theme-rose", read: "https://drive.google.com/file/d/1Pqmape2sAINpb9bhkYy3XNbpj-VnDdo2/view?usp=sharing", dl: "https://drive.google.com/file/d/1Pqmape2sAINpb9bhkYy3XNbpj-VnDdo2/view?usp=sharing" },
-  { title: "Java Handwritten Notes", cat: "cs", icon: "fa-coffee", theme: "theme-indigo", read: "https://drive.google.com/file/d/1InwiZRRmTrHSz8K8oG0DgNko5UEjONd0/view?usp=drive_link", dl: "https://drive.google.com/file/d/1InwiZRRmTrHSz8K8oG0DgNko5UEjONd0/view?usp=drive_link" },
-  { title: "Java Programming PDF", cat: "cs", icon: "fa-java", theme: "theme-blue", read: "https://drive.google.com/file/d/15rZj7-mOroOlbAjOi0e8abbfeNCVsxkE/view?usp=sharing", dl: "https://drive.google.com/file/d/15rZj7-mOroOlbAjOi0e8abbfeNCVsxkE/view?usp=sharing" },
-  { title: "71 Python Projects with Source Code", cat: "cs", icon: "fa-python", theme: "theme-green", read: "https://drive.google.com/file/d/1t6xRYhLYpT0R0tZRa0QWC-zGA7PmYmiD/view?usp=drive_link", dl: "https://drive.google.com/file/d/1t6xRYhLYpT0R0tZRa0QWC-zGA7PmYmiD/view?usp=drive_link" },
-  { title: "Windows Virus & Malware Troubleshooting", cat: "cs", icon: "fa-shield-alt", theme: "theme-red", read: "https://drive.google.com/file/d/17mj_KcCBKO10TJerwSTb9GLtdlVftP89/view?usp=sharing", dl: "https://drive.google.com/file/d/17mj_KcCBKO10TJerwSTb9GLtdlVftP89/view?usp=sharing" },
-  { title: "How to Build Logic in Programming", cat: "cs", icon: "fa-brain", theme: "theme-purple", read: "https://drive.google.com/file/d/1n_IAbYae1Uqg6U1vQy8AcThpPYB5dq5v/view?usp=sharing", dl: "https://drive.google.com/file/d/1n_IAbYae1Uqg6U1vQy8AcThpPYB5dq5v/view?usp=sharing" },
-  { title: "250+ Portfolio Codes", cat: "web", icon: "fa-briefcase", theme: "theme-teal", read: "https://drive.google.com/file/d/1iahpEYisXkHfrrCYUhq4hvWcFY0Oitba/view?usp=sharing", dl: "https://drive.google.com/file/d/1iahpEYisXkHfrrCYUhq4hvWcFY0Oitba/view?usp=sharing" },
-  { title: "Cloud Computing Notes", cat: "cs", icon: "fa-cloud", theme: "theme-blue", read: "https://drive.google.com/file/d/14AS9hq_YLEDsR3ZYvZOoAlMFdWk9XIo1/view?usp=drive_link", dl: "https://drive.google.com/file/d/14AS9hq_YLEDsR3ZYvZOoAlMFdWk9XIo1/view?usp=drive_link" },
-
-  // Interview
-  { title: "Java Interview Questions & Answers", cat: "interview", icon: "fa-question-circle", theme: "theme-orange", read: "https://drive.google.com/file/d/15ruvh0za1Tt71idUhN7vVEN4e7ZNFp7U/view?usp=drive_link", dl: "https://drive.google.com/file/d/15ruvh0za1Tt71idUhN7vVEN4e7ZNFp7U/view?usp=drive_link" },
-  { title: "React JS Interview Q&A", cat: "interview", icon: "fa-react", theme: "theme-teal", read: "https://drive.google.com/file/d/17P7Ye4Kp_p1Z7OUsXWEvoLRCwgwRrrM4/view?usp=sharing", dl: "https://drive.google.com/file/d/17P7Ye4Kp_p1Z7OUsXWEvoLRCwgwRrrM4/view?usp=sharing" },
-  { title: "OOPs Interview Questions", cat: "interview", icon: "fa-clipboard-list", theme: "theme-purple", read: "https://drive.google.com/file/d/1FqjyjSSUE2eNT3FWCf5ONmtt10kpwtKw/view?usp=drive_link", dl: "https://drive.google.com/file/d/1FqjyjSSUE2eNT3FWCf5ONmtt10kpwtKw/view?usp=drive_link" },
-  { title: "Python Interview Questions", cat: "interview", icon: "fa-python", theme: "theme-green", read: "https://drive.google.com/file/d/10rIl3ZOcVNfaxBKODBza_e8Obopze58t/view?usp=drive_link", dl: "https://drive.google.com/file/d/10rIl3ZOcVNfaxBKODBza_e8Obopze58t/view?usp=drive_link" },
-  { title: "Python Interview Qs", cat: "interview", icon: "fa-question", theme: "theme-blue", read: "https://drive.google.com/file/d/1L4OoGGg2qcndauwQWOFpfkzhktxl_LSs/view?usp=sharing", dl: "https://drive.google.com/file/d/1L4OoGGg2qcndauwQWOFpfkzhktxl_LSs/view?usp=sharing" },
-  { title: "Java Interview Questions", cat: "interview", icon: "fa-java", theme: "theme-rose", read: "https://drive.google.com/file/d/1iGslFiaJNgeK_XCsKGpT_2nvq3hnnYaF/view?usp=sharing", dl: "https://drive.google.com/file/d/1iGslFiaJNgeK_XCsKGpT_2nvq3hnnYaF/view?usp=sharing" },
-  { title: "Frontend Technical Interview", cat: "interview", icon: "fa-laptop", theme: "theme-teal", read: "https://drive.google.com/file/d/1u54brJNaC-CTAv3Sv0PFIrf6fDLoHnj_/view?usp=sharing", dl: "https://drive.google.com/file/d/1u54brJNaC-CTAv3Sv0PFIrf6fDLoHnj_/view?usp=sharing" },
-  { title: "Frontend Interview Questions", cat: "interview", icon: "fa-code", theme: "theme-orange", read: "https://drive.google.com/file/d/1qB8sCo10wY8oIbZacLyxxZ4r8gj0YPEu/view?usp=sharing", dl: "https://drive.google.com/file/d/1qB8sCo10wY8oIbZacLyxxZ4r8gj0YPEu/view?usp=sharing" },
-  { title: "SKMP Placement Guide 1", cat: "interview", icon: "fa-graduation-cap", theme: "theme-green", read: "https://drive.google.com/drive/folders/1kF6Ibv9xxkBLVYO2fgosUjy8qFA2uXCm?usp=sharing", dl: "https://drive.google.com/drive/folders/1kF6Ibv9xxkBLVYO2fgosUjy8qFA2uXCm?usp=sharing" },
-  { title: "SKMP Placement Guide 2", cat: "interview", icon: "fa-award", theme: "theme-purple", read: "https://drive.google.com/drive/folders/14ioPj-bjsKiaJMwdvS4wSeCbozpAPWPb?usp=drive_link", dl: "https://drive.google.com/drive/folders/14ioPj-bjsKiaJMwdvS4wSeCbozpAPWPb?usp=drive_link" },
-  { title: "SKMP Placement Guide 3", cat: "interview", icon: "fa-star", theme: "theme-red", read: "https://drive.google.com/drive/folders/1JXvnDnK976R67tAQJtGtW_kk9frJSiBY?usp=drive_link", dl: "https://drive.google.com/drive/folders/1JXvnDnK976R67tAQJtGtW_kk9frJSiBY?usp=drive_link" },
-  { title: "SKMP New Placement Guide", cat: "interview", icon: "fa-briefcase", theme: "theme-indigo", read: "https://drive.google.com/drive/folders/1Pr7kokq1MSLmvFE6FBrmlIdx0PRdhidm?usp=sharing", dl: "https://drive.google.com/drive/folders/1Pr7kokq1MSLmvFE6FBrmlIdx0PRdhidm?usp=sharing" },
-
-  // ML / Data
-  { title: "Python Handwritten Notes", cat: "ml", icon: "fa-chart-line", theme: "theme-green", read: "https://drive.google.com/file/d/1baxBWjuFnTQnfkp5IZLOcRrmHkyPGQoK/view?usp=drive_link", dl: "https://drive.google.com/file/d/1baxBWjuFnTQnfkp5IZLOcRrmHkyPGQoK/view?usp=drive_link" },
-  { title: "Python Notes", cat: "ml", icon: "fa-file-alt", theme: "theme-teal", read: "https://drive.google.com/file/d/1O2w6H19EW1XXDflyEKlycvh3u6TaQtYg/view?usp=drive_link", dl: "https://drive.google.com/file/d/1O2w6H19EW1XXDflyEKlycvh3u6TaQtYg/view?usp=drive_link" },
-  { title: "Python Machine Learning", cat: "ml", icon: "fa-robot", theme: "theme-purple", read: "https://drive.google.com/file/d/1O2w6H19EW1XXDflyEKlycvh3u6TaQtYg/view?usp=drive_link", dl: "https://drive.google.com/file/d/1O2w6H19EW1XXDflyEKlycvh3u6TaQtYg/view?usp=drive_link" },
-  { title: "Mathematics for Machine Learning", cat: "ml", icon: "fa-calculator", theme: "theme-indigo", read: "https://drive.google.com/file/d/1yS08wvc0EzhHacg7WTfqaCehAdhG1_Za/view?usp=drive_link", dl: "https://drive.google.com/file/d/1yS08wvc0EzhHacg7WTfqaCehAdhG1_Za/view?usp=drive_link" },
-  { title: "Exploratory Data Analysis (EDA) using R", cat: "ml", icon: "fa-chart-bar", theme: "theme-blue", read: "https://drive.google.com/file/d/1tynkiT0kdmO1te3BRpvjhiXQnNFHrbmt/view?usp=drive_link", dl: "https://drive.google.com/file/d/1tynkiT0kdmO1te3BRpvjhiXQnNFHrbmt/view?usp=drive_link" },
-  { title: "600 Machine Learning Projects", cat: "ml", icon: "fa-cogs", theme: "theme-rose", read: "https://drive.google.com/file/d/1Fdzy6oSvuAiFlhJN6x6Z3gLo76r6ZtbZ/view?usp=drive_link", dl: "https://drive.google.com/file/d/1Fdzy6oSvuAiFlhJN6x6Z3gLo76r6ZtbZ/view?usp=drive_link" },
-  { title: "Machine Learning Python Book", cat: "ml", icon: "fa-brain", theme: "theme-orange", read: "https://drive.google.com/file/d/1h-Xd6v1N__pcOyI5iPrqY2Gtugb-BfNy/view?usp=sharing", dl: "https://drive.google.com/file/d/1h-Xd6v1N__pcOyI5iPrqY2Gtugb-BfNy/view?usp=sharing" },
-  { title: "Python for Beginners", cat: "ml", icon: "fa-seedling", theme: "theme-green", read: "https://drive.google.com/file/d/1h3-vkqdID5iPAGreorOqVmZ6MpjbiyvT/view?usp=sharing", dl: "https://drive.google.com/file/d/1h3-vkqdID5iPAGreorOqVmZ6MpjbiyvT/view?usp=sharing" },
-  { title: "Python Algorithms (Mastering Basic)", cat: "ml", icon: "fa-code-branch", theme: "theme-purple", read: "https://drive.google.com/file/d/1HGu698Qb-dBaEX135zH7sM8ql_80ouRS/view?usp=sharing", dl: "https://drive.google.com/file/d/1HGu698Qb-dBaEX135zH7sM8ql_80ouRS/view?usp=sharing" },
-  { title: "Python Tutorial Codes", cat: "ml", icon: "fa-terminal", theme: "theme-teal", read: "https://drive.google.com/file/d/1inQ3CSj-rs-GWCZrUxX9phcgYcIeuuWB/view?usp=drive_link", dl: "https://drive.google.com/file/d/1inQ3CSj-rs-GWCZrUxX9phcgYcIeuuWB/view?usp=drive_link" },
-  { title: "Python Roadmap 2025", cat: "ml", icon: "fa-map", theme: "theme-blue", read: "https://drive.google.com/file/d/1hj6CScAMhYKK1Ati7MOySxsAzHxi3aml/view?usp=drive_link", dl: "https://drive.google.com/file/d/1hj6CScAMhYKK1Ati7MOySxsAzHxi3aml/view?usp=drive_link" },
-  { title: "Python Intermediate", cat: "ml", icon: "fa-level-up-alt", theme: "theme-indigo", read: "https://drive.google.com/file/d/12Feflj7tzd6CCZ-SC0NkmTH5pRzO9iM_/view?usp=drive_link", dl: "https://drive.google.com/file/d/12Feflj7tzd6CCZ-SC0NkmTH5pRzO9iM_/view?usp=drive_link" },
-  { title: "Python Application", cat: "ml", icon: "fa-mobile-alt", theme: "theme-rose", read: "https://drive.google.com/file/d/1Z6dvZTE8PkvpJRsO_cGRar1nyUpWozhn/view?usp=drive_link", dl: "https://drive.google.com/file/d/1Z6dvZTE8PkvpJRsO_cGRar1nyUpWozhn/view?usp=drive_link" },
-  { title: "re_generations Program (Germany)", cat: "cs", icon: "fa-globe-europe", theme: "theme-blue", read: "https://drive.google.com/file/d/1mcQYnjR2RoUQ3E_GLKW-gpIIDFdBuJft/view?usp=drive_link", dl: "https://drive.google.com/file/d/1mcQYnjR2RoUQ3E_GLKW-gpIIDFdBuJft/view?usp=drive_link" },
-  { title: "Thumbnail Designing Course", cat: "web", icon: "fa-image", theme: "theme-orange", read: "https://drive.google.com/drive/folders/1N2lO5t3nSchPENgL3gs192RegTK8OelG?usp=drive_link", dl: "https://drive.google.com/drive/folders/1N2lO5t3nSchPENgL3gs192RegTK8OelG?usp=drive_link" },
+  { title:"Hide and Seek", cat:"children", icon:"fa-child", cv:"cv-green", read:"https://drive.google.com/file/d/1_SSuIVFLy9Wu6iz3aXBvGBP84kNQJXY5/view", dl:"https://drive.google.com/file/d/1_SSuIVFLy9Wu6iz3aXBvGBP84kNQJXY5/view" },
+  { title:"Ginger the Giraffe", cat:"children", icon:"fa-paw", cv:"cv-teal", read:"https://drive.google.com/file/d/1KDycgqv3X_kMAwHs2JEp8czhq-4H8ZuT/view", dl:"https://drive.google.com/file/d/1KDycgqv3X_kMAwHs2JEp8czhq-4H8ZuT/view" },
+  { title:"Sunny Meadows Woodland School", cat:"children", icon:"fa-sun", cv:"cv-orange", read:"https://drive.google.com/file/d/1GYlawgUf_yipErTJbeGPoqje8RIpRM33/view", dl:"https://drive.google.com/file/d/1GYlawgUf_yipErTJbeGPoqje8RIpRM33/view" },
+  { title:"GK Book 2024", cat:"gk", icon:"fa-globe", cv:"cv-red", read:"https://drive.google.com/file/d/1lRQs7L2ADL09t4EZ_PsXcyBHCcUYMNUt/view", dl:"https://drive.google.com/file/d/1lRQs7L2ADL09t4EZ_PsXcyBHCcUYMNUt/view" },
+  { title:"GK Book", cat:"gk", icon:"fa-globe-asia", cv:"cv-rose", read:"https://drive.google.com/file/d/1vn39cqMR3y_ccf46iVFYW3vpjQ9XafXp/view", dl:"https://drive.google.com/file/d/1vn39cqMR3y_ccf46iVFYW3vpjQ9XafXp/view" },
+  { title:"Learn English Book 1", cat:"languages", icon:"fa-language", cv:"cv-blue", read:"https://drive.google.com/file/d/1CFyOrdg2TSZSAkTMTqccyfNd9RFJNsX4/view", dl:"https://drive.google.com/file/d/1CFyOrdg2TSZSAkTMTqccyfNd9RFJNsX4/view" },
+  { title:"Learn English Book 2", cat:"languages", icon:"fa-spell-check", cv:"cv-indigo", read:"https://drive.google.com/file/d/14RgU0XTina91ZPStWddhl9n3GIVfIBor/view", dl:"https://drive.google.com/file/d/14RgU0XTina91ZPStWddhl9n3GIVfIBor/view" },
+  { title:"Spoken English Book", cat:"languages", icon:"fa-microphone", cv:"cv-purple", read:"https://drive.google.com/file/d/1Amzi9Ne5GiJpsNLcCNGAxhQWwUwe9R0Z/view", dl:"https://drive.google.com/file/d/1Amzi9Ne5GiJpsNLcCNGAxhQWwUwe9R0Z/view" },
+  { title:"CCC Book (Hindi)", cat:"cs", icon:"fa-book", cv:"cv-orange", read:"https://drive.google.com/file/d/1jmzxpSwZX-MsQgwBaIYsh9WUCA02v-sj/view", dl:"https://drive.google.com/file/d/1jmzxpSwZX-MsQgwBaIYsh9WUCA02v-sj/view" },
+  { title:"CCC Book (English)", cat:"cs", icon:"fa-book-open", cv:"cv-teal", read:"https://drive.google.com/file/d/146xRnpH8iUdRFCd6b_P3S87MgQAX3C_I/view", dl:"https://drive.google.com/file/d/146xRnpH8iUdRFCd6b_P3S87MgQAX3C_I/view" },
+  { title:"Let Us C", cat:"cs", icon:"fa-code", cv:"cv-blue", read:"https://drive.google.com/file/d/1RAznOISOjqcSvOJIXPWi613oBOtCqvL8/view", dl:"https://drive.google.com/file/d/1RAznOISOjqcSvOJIXPWi613oBOtCqvL8/view" },
+  { title:"Let Us Python", cat:"cs", icon:"fa-python", cv:"cv-green", read:"https://drive.google.com/file/d/1f9k9AN3M00IKlKDGyCA0HuC04KYZcGU-/view", dl:"https://drive.google.com/file/d/1f9k9AN3M00IKlKDGyCA0HuC04KYZcGU-/view" },
+  { title:"Let Us Java", cat:"cs", icon:"fa-coffee", cv:"cv-red", read:"https://drive.google.com/file/d/1YwOCGBQer0Jc7JYHqVDENCbNjiPipIye/view", dl:"https://drive.google.com/file/d/1YwOCGBQer0Jc7JYHqVDENCbNjiPipIye/view" },
+  { title:"PHP Notes", cat:"cs", icon:"fa-php", cv:"cv-purple", read:"https://drive.google.com/file/d/1GOx4YDraKhb3NURrKdnZiR9l1pCOQgXF/view", dl:"https://drive.google.com/file/d/1GOx4YDraKhb3NURrKdnZiR9l1pCOQgXF/view" },
+  { title:"Hardware Book", cat:"cs", icon:"fa-microchip", cv:"cv-indigo", read:"https://drive.google.com/file/d/1-nUVesqq_ignC9bv_MWWbBPkHdXE0eUY/view", dl:"https://drive.google.com/file/d/1-nUVesqq_ignC9bv_MWWbBPkHdXE0eUY/view" },
+  { title:"Front End Developer Book", cat:"web", icon:"fa-laptop-code", cv:"cv-teal", read:"https://drive.google.com/file/d/1QTqsApB29OZJuuTjuRvYiCOTGHhJRrAc/view", dl:"https://drive.google.com/file/d/1QTqsApB29OZJuuTjuRvYiCOTGHhJRrAc/view" },
+  { title:"Web Technologies Lab", cat:"web", icon:"fa-globe", cv:"cv-blue", read:"https://drive.google.com/file/d/12daPCILj_IHS4hIG5mQZmp4GIX_mlvz9/view", dl:"https://drive.google.com/file/d/12daPCILj_IHS4hIG5mQZmp4GIX_mlvz9/view" },
+  { title:"HTML Notes", cat:"web", icon:"fa-html5", cv:"cv-orange", read:"https://drive.google.com/file/d/16SfI4VYWAaV8caAQvd03KPNrjEihF0AG/view", dl:"https://drive.google.com/file/d/16SfI4VYWAaV8caAQvd03KPNrjEihF0AG/view" },
+  { title:"HTML Handwritten Notes", cat:"web", icon:"fa-html5", cv:"cv-red", read:"https://drive.google.com/file/d/1vsrdIfBUBX8cRzdrCs1fIywLvfJipbno/view", dl:"https://drive.google.com/file/d/1vsrdIfBUBX8cRzdrCs1fIywLvfJipbno/view" },
+  { title:"CSS Notes", cat:"web", icon:"fa-css3-alt", cv:"cv-blue", read:"https://drive.google.com/file/d/11Z9ZXSCtHG-862JxC3LiXXtnmCIqq-8p/view", dl:"https://drive.google.com/file/d/11Z9ZXSCtHG-862JxC3LiXXtnmCIqq-8p/view" },
+  { title:"CSS Professional Notes", cat:"web", icon:"fa-css3", cv:"cv-indigo", read:"https://drive.google.com/file/d/18ZTyyv9vbeMltVdwq3X3gfc_Nt_9rp8C/view", dl:"https://drive.google.com/file/d/18ZTyyv9vbeMltVdwq3X3gfc_Nt_9rp8C/view" },
+  { title:"JavaScript Notes", cat:"web", icon:"fa-js", cv:"cv-orange", read:"https://drive.google.com/file/d/1ZuOI1JCFnU0wLmWpNULkwN31jC4nUYv-/view", dl:"https://drive.google.com/file/d/1ZuOI1JCFnU0wLmWpNULkwN31jC4nUYv-/view" },
+  { title:"JavaScript Handwritten Notes", cat:"web", icon:"fa-js", cv:"cv-green", read:"https://drive.google.com/file/d/1E2tyyEQyp0UwU9eGNeoUK0W9BnTsmLFo/view", dl:"https://drive.google.com/file/d/1E2tyyEQyp0UwU9eGNeoUK0W9BnTsmLFo/view" },
+  { title:"JavaScript Book", cat:"web", icon:"fa-code", cv:"cv-rose", read:"https://drive.google.com/file/d/1j_KY8As4CdGggIuGVKPr5cYBZRzlmPdF/view", dl:"https://drive.google.com/file/d/1j_KY8As4CdGggIuGVKPr5cYBZRzlmPdF/view" },
+  { title:"Bootstrap Tutorial PDF", cat:"web", icon:"fa-bootstrap", cv:"cv-purple", read:"https://drive.google.com/file/d/1_6lU_Lu4NDDYjBnx9FoWlLA9srtbqavj/view", dl:"https://drive.google.com/file/d/1_6lU_Lu4NDDYjBnx9FoWlLA9srtbqavj/view" },
+  { title:"Bootstrap Cheat Sheet", cat:"web", icon:"fa-table", cv:"cv-indigo", read:"https://drive.google.com/file/d/14DwJaGmhoVcFaIvZXKWv2K-PmYvhMK3w/view", dl:"https://drive.google.com/file/d/14DwJaGmhoVcFaIvZXKWv2K-PmYvhMK3w/view" },
+  { title:"React JS Guide", cat:"web", icon:"fa-react", cv:"cv-teal", read:"https://drive.google.com/file/d/15VhS0tns-6-8H-RbqmBfhKQ0AcNquUEQ/view", dl:"https://drive.google.com/file/d/15VhS0tns-6-8H-RbqmBfhKQ0AcNquUEQ/view" },
+  { title:"React Tutorial PDF", cat:"web", icon:"fa-react", cv:"cv-blue", read:"https://drive.google.com/file/d/170WDdGyKDZ2da6fFlFDHtsDv9HfiUVX8/view", dl:"https://drive.google.com/file/d/170WDdGyKDZ2da6fFlFDHtsDv9HfiUVX8/view" },
+  { title:"React Beginner's Handbook", cat:"web", icon:"fa-react", cv:"cv-green", read:"https://drive.google.com/file/d/1EoKj45EY38HOxLjjrxyNZQ-hK8VSbAzj/view", dl:"https://drive.google.com/file/d/1EoKj45EY38HOxLjjrxyNZQ-hK8VSbAzj/view" },
+  { title:"React JS Book", cat:"web", icon:"fa-react", cv:"cv-rose", read:"https://drive.google.com/file/d/1B1bBBZpU3_XXHYuiiQ2E1cYKmzLtQCEm/view", dl:"https://drive.google.com/file/d/1B1bBBZpU3_XXHYuiiQ2E1cYKmzLtQCEm/view" },
+  { title:"HTML & CSS Crash Course", cat:"web", icon:"fa-layer-group", cv:"cv-orange", read:"https://drive.google.com/file/d/1F4RvUHCCTZ3LtDspujP_bx6HcNW1ZcH_/view", dl:"https://drive.google.com/file/d/1F4RvUHCCTZ3LtDspujP_bx6HcNW1ZcH_/view" },
+  { title:"XML Basic Notes", cat:"web", icon:"fa-file-code", cv:"cv-red", read:"https://drive.google.com/file/d/1nX4ozxpPgPW-aVOduHEo3wdNbME9t2yX/view", dl:"https://drive.google.com/file/d/1nX4ozxpPgPW-aVOduHEo3wdNbME9t2yX/view" },
+  { title:"XML Handbook", cat:"web", icon:"fa-code", cv:"cv-purple", read:"https://drive.google.com/file/d/1qZqdWXGGntHLuWzoqJWftJNpfEXZPiIp/view", dl:"https://drive.google.com/file/d/1qZqdWXGGntHLuWzoqJWftJNpfEXZPiIp/view" },
+  { title:"Complete Node.js Dev Course", cat:"web", icon:"fa-node-js", cv:"cv-green", read:"https://drive.google.com/file/d/1PUvLpj0TPyy3FA4RlziJOKPAFR5koKJO/view", dl:"https://drive.google.com/file/d/1PUvLpj0TPyy3FA4RlziJOKPAFR5koKJO/view" },
+  { title:"What is an API?", cat:"web", icon:"fa-plug", cv:"cv-teal", read:"https://drive.google.com/file/d/1S9GUabKjsDhZHuraaC--Rrk7LnGB-mgH/view", dl:"https://drive.google.com/file/d/1S9GUabKjsDhZHuraaC--Rrk7LnGB-mgH/view" },
+  { title:"API Reference", cat:"web", icon:"fa-book-open", cv:"cv-indigo", read:"https://drive.google.com/file/d/1Pv9lpuOFMwUXjRvjNmCOQY9wolVpEzh0/view", dl:"https://drive.google.com/file/d/1Pv9lpuOFMwUXjRvjNmCOQY9wolVpEzh0/view" },
+  { title:"GIT Professional Notes", cat:"web", icon:"fa-git-alt", cv:"cv-orange", read:"https://drive.google.com/file/d/11YLgIPNETKE3x9aZdoh4sZfi7J8Jhibo/view", dl:"https://drive.google.com/file/d/11YLgIPNETKE3x9aZdoh4sZfi7J8Jhibo/view" },
+  { title:"Git Cheat Sheet", cat:"web", icon:"fa-github", cv:"cv-red", read:"https://drive.google.com/file/d/10kpbIdZNVQ9m2Go_XpGGWsbNTUgcKZQR/view", dl:"https://drive.google.com/file/d/10kpbIdZNVQ9m2Go_XpGGWsbNTUgcKZQR/view" },
+  { title:"Intro to Computer Networking", cat:"cs", icon:"fa-network-wired", cv:"cv-blue", read:"https://drive.google.com/file/d/1beSZ1FUjYiy7myKEn5p8j-Ic8PWGHbNC/view", dl:"https://drive.google.com/file/d/1beSZ1FUjYiy7myKEn5p8j-Ic8PWGHbNC/view" },
+  { title:"Data Structure Handwritten Notes", cat:"cs", icon:"fa-project-diagram", cv:"cv-purple", read:"https://drive.google.com/file/d/1BTZgY1uXHVlhMRi6423w4TNlDCgKn5XD/view", dl:"https://drive.google.com/file/d/1BTZgY1uXHVlhMRi6423w4TNlDCgKn5XD/view" },
+  { title:"DSA Advanced Notes", cat:"cs", icon:"fa-sitemap", cv:"cv-rose", read:"https://drive.google.com/file/d/1augfv5SNF9_ZJoFNyUJdWehGfOdhEqwg/view", dl:"https://drive.google.com/file/d/1augfv5SNF9_ZJoFNyUJdWehGfOdhEqwg/view" },
+  { title:"DSA Fundamentals", cat:"cs", icon:"fa-list-ol", cv:"cv-indigo", read:"https://drive.google.com/file/d/1VuKcxEEIuwqr6APa6EKzSCLAc1au1plk/view", dl:"https://drive.google.com/file/d/1VuKcxEEIuwqr6APa6EKzSCLAc1au1plk/view" },
+  { title:"OOPS Concept in Java", cat:"cs", icon:"fa-cubes", cv:"cv-blue", read:"https://drive.google.com/file/d/1FUdCZ97wwqxStMY56YgeWaTwwT-fpmaE/view", dl:"https://drive.google.com/file/d/1FUdCZ97wwqxStMY56YgeWaTwwT-fpmaE/view" },
+  { title:"OOPS Notes 4", cat:"cs", icon:"fa-cube", cv:"cv-teal", read:"https://drive.google.com/file/d/1wVVy47SfxtqIcaxzDzGwTeQPfTcojtCE/view", dl:"https://drive.google.com/file/d/1wVVy47SfxtqIcaxzDzGwTeQPfTcojtCE/view" },
+  { title:"Basic of SQL", cat:"cs", icon:"fa-database", cv:"cv-green", read:"https://drive.google.com/file/d/1GAHZffrOHohwOwdiU1EVI4Yzkj4klTMy/view", dl:"https://drive.google.com/file/d/1GAHZffrOHohwOwdiU1EVI4Yzkj4klTMy/view" },
+  { title:"SQL Handwritten Notes 1", cat:"cs", icon:"fa-table", cv:"cv-orange", read:"https://drive.google.com/file/d/1U3LctnlNX2w36UPAHYsDcPzvCZrkW55u/view", dl:"https://drive.google.com/file/d/1U3LctnlNX2w36UPAHYsDcPzvCZrkW55u/view" },
+  { title:"SQL Handwritten Notes 2", cat:"cs", icon:"fa-database", cv:"cv-red", read:"https://drive.google.com/file/d/1_BPF7cbs5l6ycpKUQB27ZOgvayCZ-OoZ/view", dl:"https://drive.google.com/file/d/1_BPF7cbs5l6ycpKUQB27ZOgvayCZ-OoZ/view" },
+  { title:"SQL Handwritten Notes", cat:"cs", icon:"fa-database", cv:"cv-purple", read:"https://drive.google.com/file/d/1HLRRnbhoI4JBpbd5UOwSo3wkSM4DYlIY/view", dl:"https://drive.google.com/file/d/1HLRRnbhoI4JBpbd5UOwSo3wkSM4DYlIY/view" },
+  { title:"Advance SQL Concepts", cat:"cs", icon:"fa-server", cv:"cv-rose", read:"https://drive.google.com/file/d/1Pqmape2sAINpb9bhkYy3XNbpj-VnDdo2/view", dl:"https://drive.google.com/file/d/1Pqmape2sAINpb9bhkYy3XNbpj-VnDdo2/view" },
+  { title:"Java Handwritten Notes", cat:"cs", icon:"fa-coffee", cv:"cv-indigo", read:"https://drive.google.com/file/d/1InwiZRRmTrHSz8K8oG0DgNko5UEjONd0/view", dl:"https://drive.google.com/file/d/1InwiZRRmTrHSz8K8oG0DgNko5UEjONd0/view" },
+  { title:"Java Programming PDF", cat:"cs", icon:"fa-java", cv:"cv-blue", read:"https://drive.google.com/file/d/15rZj7-mOroOlbAjOi0e8abbfeNCVsxkE/view", dl:"https://drive.google.com/file/d/15rZj7-mOroOlbAjOi0e8abbfeNCVsxkE/view" },
+  { title:"71 Python Projects with Source Code", cat:"cs", icon:"fa-python", cv:"cv-green", read:"https://drive.google.com/file/d/1t6xRYhLYpT0R0tZRa0QWC-zGA7PmYmiD/view", dl:"https://drive.google.com/file/d/1t6xRYhLYpT0R0tZRa0QWC-zGA7PmYmiD/view" },
+  { title:"Windows Virus & Malware Troubleshooting", cat:"cs", icon:"fa-shield-alt", cv:"cv-red", read:"https://drive.google.com/file/d/17mj_KcCBKO10TJerwSTb9GLtdlVftP89/view", dl:"https://drive.google.com/file/d/17mj_KcCBKO10TJerwSTb9GLtdlVftP89/view" },
+  { title:"How to Build Logic in Programming", cat:"cs", icon:"fa-brain", cv:"cv-purple", read:"https://drive.google.com/file/d/1n_IAbYae1Uqg6U1vQy8AcThpPYB5dq5v/view", dl:"https://drive.google.com/file/d/1n_IAbYae1Uqg6U1vQy8AcThpPYB5dq5v/view" },
+  { title:"250+ Portfolio Codes", cat:"web", icon:"fa-briefcase", cv:"cv-teal", read:"https://drive.google.com/file/d/1iahpEYisXkHfrrCYUhq4hvWcFY0Oitba/view", dl:"https://drive.google.com/file/d/1iahpEYisXkHfrrCYUhq4hvWcFY0Oitba/view" },
+  { title:"Cloud Computing Notes", cat:"cs", icon:"fa-cloud", cv:"cv-blue", read:"https://drive.google.com/file/d/14AS9hq_YLEDsR3ZYvZOoAlMFdWk9XIo1/view", dl:"https://drive.google.com/file/d/14AS9hq_YLEDsR3ZYvZOoAlMFdWk9XIo1/view" },
+  { title:"Java Interview Questions & Answers", cat:"interview", icon:"fa-question-circle", cv:"cv-orange", read:"https://drive.google.com/file/d/15ruvh0za1Tt71idUhN7vVEN4e7ZNFp7U/view", dl:"https://drive.google.com/file/d/15ruvh0za1Tt71idUhN7vVEN4e7ZNFp7U/view" },
+  { title:"React JS Interview Q&A", cat:"interview", icon:"fa-react", cv:"cv-teal", read:"https://drive.google.com/file/d/17P7Ye4Kp_p1Z7OUsXWEvoLRCwgwRrrM4/view", dl:"https://drive.google.com/file/d/17P7Ye4Kp_p1Z7OUsXWEvoLRCwgwRrrM4/view" },
+  { title:"OOPs Interview Questions", cat:"interview", icon:"fa-clipboard-list", cv:"cv-purple", read:"https://drive.google.com/file/d/1FqjyjSSUE2eNT3FWCf5ONmtt10kpwtKw/view", dl:"https://drive.google.com/file/d/1FqjyjSSUE2eNT3FWCf5ONmtt10kpwtKw/view" },
+  { title:"Python Interview Questions", cat:"interview", icon:"fa-python", cv:"cv-green", read:"https://drive.google.com/file/d/10rIl3ZOcVNfaxBKODBza_e8Obopze58t/view", dl:"https://drive.google.com/file/d/10rIl3ZOcVNfaxBKODBza_e8Obopze58t/view" },
+  { title:"Python Interview Qs", cat:"interview", icon:"fa-question", cv:"cv-blue", read:"https://drive.google.com/file/d/1L4OoGGg2qcndauwQWOFpfkzhktxl_LSs/view", dl:"https://drive.google.com/file/d/1L4OoGGg2qcndauwQWOFpfkzhktxl_LSs/view" },
+  { title:"Java Interview Questions", cat:"interview", icon:"fa-java", cv:"cv-rose", read:"https://drive.google.com/file/d/1iGslFiaJNgeK_XCsKGpT_2nvq3hnnYaF/view", dl:"https://drive.google.com/file/d/1iGslFiaJNgeK_XCsKGpT_2nvq3hnnYaF/view" },
+  { title:"Frontend Technical Interview", cat:"interview", icon:"fa-laptop", cv:"cv-teal", read:"https://drive.google.com/file/d/1u54brJNaC-CTAv3Sv0PFIrf6fDLoHnj_/view", dl:"https://drive.google.com/file/d/1u54brJNaC-CTAv3Sv0PFIrf6fDLoHnj_/view" },
+  { title:"Frontend Interview Questions", cat:"interview", icon:"fa-code", cv:"cv-orange", read:"https://drive.google.com/file/d/1qB8sCo10wY8oIbZacLyxxZ4r8gj0YPEu/view", dl:"https://drive.google.com/file/d/1qB8sCo10wY8oIbZacLyxxZ4r8gj0YPEu/view" },
+  { title:"SKMP Placement Guide 1", cat:"interview", icon:"fa-graduation-cap", cv:"cv-green", read:"https://drive.google.com/drive/folders/1kF6Ibv9xxkBLVYO2fgosUjy8qFA2uXCm", dl:"https://drive.google.com/drive/folders/1kF6Ibv9xxkBLVYO2fgosUjy8qFA2uXCm" },
+  { title:"SKMP Placement Guide 2", cat:"interview", icon:"fa-award", cv:"cv-purple", read:"https://drive.google.com/drive/folders/14ioPj-bjsKiaJMwdvS4wSeCbozpAPWPb", dl:"https://drive.google.com/drive/folders/14ioPj-bjsKiaJMwdvS4wSeCbozpAPWPb" },
+  { title:"SKMP Placement Guide 3", cat:"interview", icon:"fa-star", cv:"cv-red", read:"https://drive.google.com/drive/folders/1JXvnDnK976R67tAQJtGtW_kk9frJSiBY", dl:"https://drive.google.com/drive/folders/1JXvnDnK976R67tAQJtGtW_kk9frJSiBY" },
+  { title:"SKMP New Placement Guide", cat:"interview", icon:"fa-briefcase", cv:"cv-indigo", read:"https://drive.google.com/drive/folders/1Pr7kokq1MSLmvFE6FBrmlIdx0PRdhidm", dl:"https://drive.google.com/drive/folders/1Pr7kokq1MSLmvFE6FBrmlIdx0PRdhidm" },
+  { title:"Python Handwritten Notes", cat:"ml", icon:"fa-chart-line", cv:"cv-green", read:"https://drive.google.com/file/d/1baxBWjuFnTQnfkp5IZLOcRrmHkyPGQoK/view", dl:"https://drive.google.com/file/d/1baxBWjuFnTQnfkp5IZLOcRrmHkyPGQoK/view" },
+  { title:"Python Notes", cat:"ml", icon:"fa-file-alt", cv:"cv-teal", read:"https://drive.google.com/file/d/1O2w6H19EW1XXDflyEKlycvh3u6TaQtYg/view", dl:"https://drive.google.com/file/d/1O2w6H19EW1XXDflyEKlycvh3u6TaQtYg/view" },
+  { title:"Python Machine Learning", cat:"ml", icon:"fa-robot", cv:"cv-purple", read:"https://drive.google.com/file/d/1O2w6H19EW1XXDflyEKlycvh3u6TaQtYg/view", dl:"https://drive.google.com/file/d/1O2w6H19EW1XXDflyEKlycvh3u6TaQtYg/view" },
+  { title:"Mathematics for Machine Learning", cat:"ml", icon:"fa-calculator", cv:"cv-indigo", read:"https://drive.google.com/file/d/1yS08wvc0EzhHacg7WTfqaCehAdhG1_Za/view", dl:"https://drive.google.com/file/d/1yS08wvc0EzhHacg7WTfqaCehAdhG1_Za/view" },
+  { title:"Exploratory Data Analysis using R", cat:"ml", icon:"fa-chart-bar", cv:"cv-blue", read:"https://drive.google.com/file/d/1tynkiT0kdmO1te3BRpvjhiXQnNFHrbmt/view", dl:"https://drive.google.com/file/d/1tynkiT0kdmO1te3BRpvjhiXQnNFHrbmt/view" },
+  { title:"600 Machine Learning Projects", cat:"ml", icon:"fa-cogs", cv:"cv-rose", read:"https://drive.google.com/file/d/1Fdzy6oSvuAiFlhJN6x6Z3gLo76r6ZtbZ/view", dl:"https://drive.google.com/file/d/1Fdzy6oSvuAiFlhJN6x6Z3gLo76r6ZtbZ/view" },
+  { title:"Machine Learning Python Book", cat:"ml", icon:"fa-brain", cv:"cv-orange", read:"https://drive.google.com/file/d/1h-Xd6v1N__pcOyI5iPrqY2Gtugb-BfNy/view", dl:"https://drive.google.com/file/d/1h-Xd6v1N__pcOyI5iPrqY2Gtugb-BfNy/view" },
+  { title:"Python for Beginners", cat:"ml", icon:"fa-seedling", cv:"cv-green", read:"https://drive.google.com/file/d/1h3-vkqdID5iPAGreorOqVmZ6MpjbiyvT/view", dl:"https://drive.google.com/file/d/1h3-vkqdID5iPAGreorOqVmZ6MpjbiyvT/view" },
+  { title:"Python Algorithms (Mastering Basic)", cat:"ml", icon:"fa-code-branch", cv:"cv-purple", read:"https://drive.google.com/file/d/1HGu698Qb-dBaEX135zH7sM8ql_80ouRS/view", dl:"https://drive.google.com/file/d/1HGu698Qb-dBaEX135zH7sM8ql_80ouRS/view" },
+  { title:"Python Tutorial Codes", cat:"ml", icon:"fa-terminal", cv:"cv-teal", read:"https://drive.google.com/file/d/1inQ3CSj-rs-GWCZrUxX9phcgYcIeuuWB/view", dl:"https://drive.google.com/file/d/1inQ3CSj-rs-GWCZrUxX9phcgYcIeuuWB/view" },
+  { title:"Python Roadmap 2025", cat:"ml", icon:"fa-map", cv:"cv-blue", read:"https://drive.google.com/file/d/1hj6CScAMhYKK1Ati7MOySxsAzHxi3aml/view", dl:"https://drive.google.com/file/d/1hj6CScAMhYKK1Ati7MOySxsAzHxi3aml/view" },
+  { title:"Python Intermediate", cat:"ml", icon:"fa-level-up-alt", cv:"cv-indigo", read:"https://drive.google.com/file/d/12Feflj7tzd6CCZ-SC0NkmTH5pRzO9iM_/view", dl:"https://drive.google.com/file/d/12Feflj7tzd6CCZ-SC0NkmTH5pRzO9iM_/view" },
+  { title:"Python Application", cat:"ml", icon:"fa-mobile-alt", cv:"cv-rose", read:"https://drive.google.com/file/d/1Z6dvZTE8PkvpJRsO_cGRar1nyUpWozhn/view", dl:"https://drive.google.com/file/d/1Z6dvZTE8PkvpJRsO_cGRar1nyUpWozhn/view" },
+  { title:"re_generations Program (Germany)", cat:"cs", icon:"fa-globe-europe", cv:"cv-blue", read:"https://drive.google.com/file/d/1mcQYnjR2RoUQ3E_GLKW-gpIIDFdBuJft/view", dl:"https://drive.google.com/file/d/1mcQYnjR2RoUQ3E_GLKW-gpIIDFdBuJft/view" },
+  { title:"Thumbnail Designing Course", cat:"web", icon:"fa-image", cv:"cv-orange", read:"https://drive.google.com/drive/folders/1N2lO5t3nSchPENgL3gs192RegTK8OelG", dl:"https://drive.google.com/drive/folders/1N2lO5t3nSchPENgL3gs192RegTK8OelG" },
 ];
 
-const catLabels = { children: "Children", cs: "Computer Sci", web: "Web Dev", languages: "Languages", interview: "Interview", gk: "GK", ml: "ML / Data" };
 let activeFilter = 'all';
+
+function buildFilters() {
+  const row = document.getElementById('filterRow');
+  const all = document.createElement('button');
+  all.className = 'filter-chip active';
+  all.textContent = 'All Books';
+  all.onclick = () => setFilter('all', all);
+  row.appendChild(all);
+
+  Object.entries(catMeta).forEach(([key, meta]) => {
+    const btn = document.createElement('button');
+    btn.className = 'filter-chip';
+    btn.innerHTML = meta.label;
+    btn.style.setProperty('--cat-color', meta.color);
+    btn.onclick = () => setFilter(key, btn);
+    row.appendChild(btn);
+  });
+}
+
+function buildMarquee() {
+  const msgs = [
+    "📢 Terms & Conditions updated by SKMP Infotech Technologies",
+    "🎓 Recommended by all Universities & Institutions",
+    "✨ New books added every day — stay tuned!",
+    "🆓 Free for all learners — always",
+    "📚 100+ curated books available now",
+    "🚀 Updated daily by SKMP Infotech Technologies"
+  ];
+  const inner = document.getElementById('marqueeInner');
+  const html = msgs.map(m => `<span class="marquee-item">${m}<span class="marquee-sep">•</span></span>`).join('');
+  inner.innerHTML = html + html;
+}
 
 function renderBooks(list) {
   const grid = document.getElementById('booksGrid');
   const empty = document.getElementById('emptyState');
   grid.innerHTML = '';
-  if (list.length === 0) { empty.style.display = 'block'; return; }
+
+  if (!list.length) {
+    empty.style.display = 'block';
+    return;
+  }
   empty.style.display = 'none';
+
   list.forEach((book, i) => {
+    const meta = catMeta[book.cat] || { label: book.cat, color: '#fff' };
     const card = document.createElement('div');
     card.className = 'book-card';
-    card.style.animationDelay = (i * 0.03) + 's';
+    card.style.animationDelay = (i * 0.025) + 's';
     card.innerHTML = `
-      <div class="book-cover ${book.theme}">
-        <div class="book-cover-bg" style="background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.08), transparent 70%)"></div>
-        <div class="book-cover-inner ${book.theme}">
-          <i class="fas ${book.icon}"></i>
-          <span class="cover-tag">${catLabels[book.cat] || book.cat}</span>
+      <div class="book-cover">
+        <div class="cover-grad ${book.cv}"></div>
+        <div class="cover-noise"></div>
+        <div class="cover-spine"></div>
+        <div class="cover-sheen"></div>
+        <div class="cover-bottom-fade"></div>
+        <div class="cover-center">
+          <div class="cover-icon-wrap"><i class="fas ${book.icon}" style="color:${meta.color}"></i></div>
+          <span class="cover-label">${meta.label}</span>
         </div>
       </div>
       <div class="book-body">
-        <div class="book-category cat-${book.cat}">${catLabels[book.cat] || book.cat}</div>
+        <div class="book-cat" style="color:${meta.color}">${meta.label}</div>
         <div class="book-title">${book.title}</div>
         <div class="book-actions">
-          <a href="${book.read}" target="_blank" class="btn-read"><i class="fas fa-book-open"></i> Read</a>
-          <a href="${book.dl}" download class="btn-dl"><i class="fas fa-download"></i> Save</a>
+          <a href="${book.read}" target="_blank" class="btn-read"><i class="fas fa-book-open"></i> Read Now</a>
+          <a href="${book.dl}" target="_blank" class="btn-save" title="Save"><i class="fas fa-download"></i></a>
         </div>
       </div>`;
     grid.appendChild(card);
@@ -863,32 +1266,42 @@ function renderBooks(list) {
 }
 
 function filterBooks() {
-  const query = document.getElementById('searchInput').value.toLowerCase();
+  const q = document.getElementById('searchInput').value.toLowerCase().trim();
   let list = activeFilter === 'all' ? books : books.filter(b => b.cat === activeFilter);
-  if (query) list = list.filter(b => b.title.toLowerCase().includes(query));
+  if (q) list = list.filter(b => b.title.toLowerCase().includes(q));
   renderBooks(list);
 }
 
 function setFilter(cat, btn) {
   activeFilter = cat;
-  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.filter-chip').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   filterBooks();
 }
 
-function closeModal() { document.getElementById('welcomeModal').classList.remove('open'); }
-
-window.addEventListener('load', () => {
-  document.getElementById('loader').style.opacity = '0';
-  setTimeout(() => { document.getElementById('loader').style.display = 'none'; }, 500);
-  setTimeout(() => { document.getElementById('welcomeModal').classList.add('open'); }, 800);
-  renderBooks(books);
-});
+function closeModal() {
+  document.getElementById('welcomeModal').classList.remove('open');
+}
 
 window.addEventListener('scroll', () => {
   const btn = document.getElementById('scrollTop');
-  if (window.scrollY > 300) btn.classList.add('visible');
-  else btn.classList.remove('visible');
+  btn.classList.toggle('show', window.scrollY > 400);
+});
+
+window.addEventListener('load', () => {
+  buildMarquee();
+  buildFilters();
+  renderBooks(books);
+
+  const loader = document.getElementById('loader');
+  setTimeout(() => {
+    loader.classList.add('hidden');
+    setTimeout(() => loader.remove(), 700);
+  }, 1300);
+
+  setTimeout(() => {
+    document.getElementById('welcomeModal').classList.add('open');
+  }, 1800);
 });
 </script>
 </body>
